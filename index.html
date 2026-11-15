@@ -721,9 +721,15 @@ input:disabled{opacity:.6}
         return `<tr class="${fut ? 'fut' : ''} ${r.x === td ? 'today' : ''} ${sh ? 'has' : ''}"><td>${md(r.x)} ${dow(r.x)}</td><td>${r.p ? fmt(r.p) : '·'}</td><td>${a}</td><td>${cum}</td><td>${cpct}</td></tr>` + (sh ? `<tr class="shr"><td colspan="5">${sh}</td></tr>` : '');
       }).join('')}</tbody></table>`;
     }
-    const finTxt = ls => {   // 이 주에 포장완료 체크된 배치(마지막 제출 기준)
-      const f = [...new Set(cur.filter(r => ls.includes(r.line) && r.kind === '수량' && r.done && r.lot).map(r => r.lot))];
-      return f.length ? `<div class="rsn">포장완료 배치 ${f.length}: ${f.map(esc).join(' · ')}</div>` : '';
+    const finTxt = ls => {   // 이 주에 포장완료 체크된 배치(마지막 제출 기준) — 11/16 사용자: 제품명(제조번호, 제조번호) 형태
+      const by = new Map();
+      cur.filter(r => ls.includes(r.line) && r.kind === '수량' && r.done && r.lot).forEach(r => {
+        const p = String(r.product || '').trim() || '품목명 없음';
+        if (!by.has(p)) by.set(p, []);
+        if (!by.get(p).includes(r.lot)) by.get(p).push(r.lot);
+      });
+      const n = [...by.values()].reduce((a, v) => a + v.length, 0);
+      return n ? `<div class="rsn">포장완료 배치 ${n}: ${[...by].map(([p, lots]) => `${esc(p)}(${lots.map(esc).join(', ')})`).join(' · ')}</div>` : '';
     };
     const rsnTxt = b => { const e = Object.entries(b.rsn).sort((x, y) => y[1] - x[1]); return e.length ? `<div class="rsn">사유: ${e.map(([k, v]) => esc(k) + ' ' + v).join(' · ')}</div>` : ''; };
     // 11/09 사용자 지시: 전체 라인 합계 카드는 빼고 라인별 카드만 표시
