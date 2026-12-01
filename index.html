@@ -232,6 +232,13 @@ input:disabled{opacity:.6}
 .tk i.ts{background:var(--accent-soft);color:var(--accent)}
 .tk i.tx{background:var(--bad-soft);color:var(--bad)}
 .st .none{margin:0;font-size:13px;color:var(--sub)}
+/* 계획 작업자(칸별) */
+.cw{display:flex;align-items:flex-start;gap:5px;font-size:13px;font-weight:700;color:var(--ink);line-height:1.4}
+.cw svg{flex:none;margin-top:3px;color:var(--sub)}
+.cw i{font-style:normal;font-weight:600;color:var(--warn)}
+.st .cw{padding-bottom:6px;border-bottom:1px dashed var(--line)}
+.pgt .cw{font-size:.92em;gap:.3em;margin-bottom:calc(4px*var(--z));padding-bottom:calc(3px*var(--z));border-bottom:1px dashed var(--line)}
+.pgt .cw svg{width:1em;height:1em;margin-top:.2em}
 dialog.pz{max-width:none}
 .pzhint{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:11.5px;line-height:1.35;color:var(--sub);padding:8px 14px;background:var(--card);border-bottom:1px solid var(--line)}
 .pzhint>span{text-align:right}
@@ -1100,15 +1107,24 @@ dialog.pz{max-width:none}
       return `<div class="q"><div><b>${esc(p.n)}</b><small>${[p.x && esc(p.x), lots].filter(Boolean).join(' · ') || '&nbsp;'}</small></div><strong>${tot > 0 ? fmt(tot) : '—'}<small>${u}</small></strong></div>`;
     }).join('');
   }
+  // 칸(일자 · Shift · 라인)별 계획 작업자 한 줄
+  const PICO = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14.8c1.6.8 2.6 2.6 3 5.2"/></svg>';
+  function crewP(x, s, l) {
+    const c = PL.data && PL.data.crewBy && PL.data.crewBy[x + '|' + s + '|' + l];
+    return c ? `<div class="cw">${PICO}<span>${c.workers.map(esc).join(' · ')}${c.note ? ` <i>(${esc(c.note)})</i>` : ''}</span></div>` : '';
+  }
   async function loadPl() {
     const from = monOf(today()), to = addDays(from, 13);
     if (!PL.data) $('#plBody').innerHTML = '<p class="empty">불러오는 중…</p>';
     try {
       let d;
       if (CFG.API) {
-        const r = await fetch(`${CFG.API}?action=plan&from=${from}&to=${to}&t=${Date.now()}`, { cache: 'no-store' });
+        // 계획 작업자([작업자배치] 탭): Apps Script v8부터 누구나, 그 전에는 팀 PIN을 등록한 휴대폰만 받음
+        const pin = who && who.pin ? '&pin=' + encodeURIComponent(who.pin) : '';
+        const r = await fetch(`${CFG.API}?action=plan&from=${from}&to=${to}${pin}&t=${Date.now()}`, { cache: 'no-store' });
         d = await r.json(); if (!d.ok) throw new Error(d.error || '불러오기 실패');
       } else d = await (await fetch('data/demo_plan.json', { cache: 'no-store' })).json();
+      d.crewBy = {}; (d.crew || []).forEach(c => { if ((c.workers || []).length) d.crewBy[c.date + '|' + c.shift + '|' + c.line] = c; });
       PL.data = d; renderPl();
       PL.data.at = `${hhmm(new Date())} 기준 · 시트 [포장계획]${CFG.API ? '' : '(견본)'}`; renderPl();
       if ($('#plDlg').open) renderGrid();
@@ -1134,7 +1150,7 @@ dialog.pz{max-width:none}
     on.forEach(l => {
       const lr = rs.filter(r => r.line === l), q = qtyP(lr);
       h += `<section class="card lc"><div class="lh"><b>${esc(l)}</b><span>${q ? `<b>${fmt(q)}</b> EA` : '수량 없음'}</span></div>` +
-        W.shifts.map(s => { const ss = slotP(lr, s); return `<div class="sl${s === '야간' ? ' n' : ''}"><em class="shf${s === '야간' ? ' n' : ''}">${esc(s)}</em><div class="st">${ss.length ? stepsP(ss) : '<p class="none">계획 없음</p>'}</div></div>`; }).join('') +
+        W.shifts.map(s => { const ss = slotP(lr, s); return `<div class="sl${s === '야간' ? ' n' : ''}"><em class="shf${s === '야간' ? ' n' : ''}">${esc(s)}</em><div class="st">${ss.length ? crewP(x, s, l) + stepsP(ss) : '<p class="none">계획 없음</p>'}</div></div>`; }).join('') +
         '</section>';
     });
     if (rs.length && idle.length) h += `<p class="help" style="margin:0 2px">이날 계획 없는 라인: ${idle.map(esc).join(' · ')}</p>`;
@@ -1152,7 +1168,7 @@ dialog.pz{max-width:none}
       const lr = W.rows.filter(r => r.line === l);
       W.shifts.forEach((s, i) => {
         h += `<tr class="${i ? '' : 'top'}${s === '야간' ? ' rn' : ' rd'}"><th class="c0">${i ? '' : `<b>${esc(l)}</b>`}<em class="shf${s === '야간' ? ' n' : ''}">${esc(s)}</em></th>` +
-          W.days.map(x => { const ss = slotP(lr.filter(r => r.date === x), s); return `<td class="${cc(x)}">${ss.length ? stepsP(ss, true) : ''}</td>`; }).join('') + '</tr>';
+          W.days.map(x => { const ss = slotP(lr.filter(r => r.date === x), s); return `<td class="${cc(x)}">${ss.length ? crewP(x, s, l) + stepsP(ss, true) : ''}</td>`; }).join('') + '</tr>';
       });
     });
     h += '</tbody></table>';
