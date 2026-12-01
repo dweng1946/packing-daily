@@ -209,10 +209,17 @@ input:disabled{opacity:.6}
 .lh b::before{content:'';width:4px;height:16px;border-radius:2px;background:var(--brand)}
 .lh span{font-size:13px;color:var(--sub);font-weight:700;font-variant-numeric:tabular-nums}
 .lh span b{display:inline;font-size:14.5px;color:var(--navy)}.lh span b::before{display:none}
-.sl{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;align-items:start}
-.sl+.sl{padding-top:10px;border-top:1px dashed var(--line)}
-.shf{font-style:normal;display:inline-flex;align-items:center;justify-content:center;border-radius:7px;font-size:12px;font-weight:800;padding:2px 0;background:var(--navy);color:var(--navy-ink);line-height:1.5}
-.shf.n{background:#3B3F6B;color:#fff}
+/* 주간 = 호박색(낮) · 야간 = 남보라(밤) — 칸 바탕과 배지로 구분 */
+:root{--dy-b:#F2B233;--dy-i:#3D2A00;--dy-s:#FFF7E3;--nt-b:#3B3F8C;--nt-i:#FFFFFF;--nt-s:#EEF0FB;--nt-s2:#F7F8FD;
+  --sat-h:#D3E4FA;--sat-hi:#1F3864;--sat-c:#F1F6FE;--sun-h:#F9D9D5;--sun-hi:#8B1E14;--sun-c:#FEF3F1}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--dy-b:#E0A43A;--dy-i:#1B1405;--dy-s:#272013;--nt-b:#7F86E0;--nt-i:#0F141C;--nt-s:#1C1F36;--nt-s2:#191C2B;
+  --sat-h:#2A3F5E;--sat-hi:#DCE8FA;--sat-c:#17202E;--sun-h:#5A2A26;--sun-hi:#FBDAD5;--sun-c:#261A1A}}
+:root[data-theme="dark"]{--dy-b:#E0A43A;--dy-i:#1B1405;--dy-s:#272013;--nt-b:#7F86E0;--nt-i:#0F141C;--nt-s:#1C1F36;--nt-s2:#191C2B;
+  --sat-h:#2A3F5E;--sat-hi:#DCE8FA;--sat-c:#17202E;--sun-h:#5A2A26;--sun-hi:#FBDAD5;--sun-c:#261A1A}
+.sl{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;align-items:start;background:var(--dy-s);border-left:4px solid var(--dy-b);border-radius:10px;padding:10px 10px 10px 8px}
+.sl.n{background:var(--nt-s);border-left-color:var(--nt-b)}
+.shf{font-style:normal;display:inline-flex;align-items:center;justify-content:center;border-radius:7px;font-size:12px;font-weight:800;padding:2px 0;background:var(--dy-b);color:var(--dy-i);line-height:1.5}
+.shf.n{background:var(--nt-b);color:var(--nt-i)}
 .st{display:flex;flex-direction:column;gap:7px;min-width:0}
 .st .q{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .st .q>div{display:flex;flex-direction:column;min-width:0}
@@ -222,8 +229,8 @@ input:disabled{opacity:.6}
 .st .q strong small{font-size:11px;font-weight:700;margin-left:2px}
 .tk{display:flex;flex-wrap:wrap;gap:5px}
 .tk i{font-style:normal;font-size:12px;font-weight:700;border-radius:6px;padding:2px 8px;background:var(--soft);color:var(--sub);line-height:1.45}
-.tk i.s{background:var(--accent-soft);color:var(--accent)}
-.tk i.x{background:var(--bad-soft);color:var(--bad)}
+.tk i.ts{background:var(--accent-soft);color:var(--accent)}
+.tk i.tx{background:var(--bad-soft);color:var(--bad)}
 .st .none{margin:0;font-size:13px;color:var(--sub)}
 dialog.pz{max-width:none}
 .pzhint{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:11.5px;line-height:1.35;color:var(--sub);padding:8px 14px;background:var(--card);border-bottom:1px solid var(--line)}
@@ -254,9 +261,16 @@ dialog.pz{max-width:none}
 .pgt .tk{gap:calc(3px*var(--z));margin-bottom:calc(4px*var(--z))}
 .pgt .tk:last-child{margin-bottom:0}
 .pgt .tk i{font-size:.88em;padding:0 .45em;border-radius:4px}
-.pgt .tt{min-width:calc(68px*var(--z));text-align:right;font-weight:800;font-variant-numeric:tabular-nums;background:var(--soft);vertical-align:middle}
-.pgt tfoot th,.pgt tfoot td{background:var(--soft);font-weight:800;text-align:right;font-variant-numeric:tabular-nums;border-top:2px solid var(--frame)}
-.pgt tfoot .c0{text-align:left;background:var(--soft)}
+.pgt tbody .c0{padding-left:calc(10px*var(--z))}
+.pgt tr.rd .c0{background:var(--dy-s);box-shadow:inset 4px 0 0 var(--dy-b),1px 0 0 var(--frame)}
+.pgt tr.rn .c0{background:var(--nt-s);box-shadow:inset 4px 0 0 var(--nt-b),1px 0 0 var(--frame)}
+.pgt tr.rn td{background:var(--nt-s2)}
+.pgt thead th.sat{background:var(--sat-h);color:var(--sat-hi)}
+.pgt thead th.sun{background:var(--sun-h);color:var(--sun-hi)}
+.pgt tbody td.sat{background:var(--sat-c)}
+.pgt tbody td.sun{background:var(--sun-c)}
+.pgt thead th.td{background:var(--brand);color:#fff}
+.pgt tbody td.td{background:var(--warn-soft)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -298,11 +312,10 @@ dialog.pz{max-width:none}
     <section class="card">
       <div class="seg" id="plSeg"><button type="button" data-w="0" aria-pressed="true">금주<small>—</small></button><button type="button" data-w="1" aria-pressed="false">차주<small>—</small></button></div>
       <div class="days" id="plDays"></div>
-      <div class="plbar"><span id="plWsum">불러오는 중</span><button type="button" class="pick" id="plSync">새로고침</button></div>
-      <button type="button" class="btn sub zoom" id="plOpen"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>주간 전체 표로 크게 보기</button>
+      <div class="plbar"><span id="plWsum">불러오는 중</span><button type="button" class="pick" id="plSync">새로고침</button></div>      <button type="button" class="btn sub zoom" id="plOpen"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>주간 전체 표로 크게 보기</button>
     </section>
     <div id="plBody" class="wrap"></div>
-    <p class="help" style="margin:0 2px"><span id="plTime"></span> 숫자 = 생산(수량) 단계 목표량(EA). 회색 칸은 세팅 · 청소 등 작업, 파란 칸은 지원 · 시험생산, 빨간 칸은 가동 불가입니다.</p>
+    <p class="help" style="margin:0 2px">숫자 =생산(수량) 단계 목표량(EA). 회색 칸은 세팅 · 청소 등 작업, 파란 칸은 지원 · 시험생산, 빨간 칸은 가동 불가입니다.</p>
   </div>
   <dialog id="plDlg" class="pv pz" aria-labelledby="plTitle"><div class="pvh"><b id="plTitle"></b><button type="button" class="pick" id="plClose">닫기</button></div><div class="pzhint"><div class="zm"><button type="button" class="pick" data-z="-" aria-label="축소">－</button><span id="plZv">100%</span><button type="button" class="pick" data-z="+" aria-label="확대">＋</button><button type="button" class="pick" data-z="fit">한 화면에</button></div><span>두 손가락으로 확대 · 축소<br>가로 화면이 더 넓어요</span></div><div id="plGrid" class="pzb"></div></dialog>
   <div class="demo" id="demoNote" hidden>견본 화면입니다 — 제출해도 저장되지 않습니다(시트 연결 전). 작업자 명단도 견본입니다.</div>
@@ -1057,7 +1070,7 @@ dialog.pz{max-width:none}
   const qtyP = rs => rs.filter(r => r.kind === '수량' && !isCaseP(r)).reduce((t, r) => t + Number(r.target || 0), 0);
   const man = q => q >= 10000 ? (q / 10000).toFixed(1).replace(/\.0$/, '') + '만' : fmt(q);
   const pname = p => { const s = String(p || ''); return { n: s.replace(/\s*\([^)]*\)\s*/g, ' ').trim() || s, x: (s.match(/\(([^)]*)\)/g) || []).map(t => t.slice(1, -1)).join(' · ') }; };
-  const tcls = t => /불가|중단/.test(t) ? 'x' : /지원|테스트|시험|임상|리라벨|지연/.test(t) ? 's' : '';
+  const tcls = t => /불가|중단/.test(t) ? 'tx' : /지원|테스트|시험|임상|리라벨|지연/.test(t) ? 'ts' : '';
   const slotP = (rs, s) => rs.filter(r => r.shift === s).sort((a, b) => a.step - b.step);
   function plWeek(k) {
     const mon = addDays(monOf(today()), k * 7), sun = addDays(mon, 6);
@@ -1097,7 +1110,7 @@ dialog.pz{max-width:none}
         d = await r.json(); if (!d.ok) throw new Error(d.error || '불러오기 실패');
       } else d = await (await fetch('data/demo_plan.json', { cache: 'no-store' })).json();
       PL.data = d; renderPl();
-      $('#plTime').textContent = `${hhmm(new Date())} 기준 시트 [포장계획]${CFG.API ? '' : '(견본)'}.`;
+      PL.data.at = `${hhmm(new Date())} 기준 · 시트 [포장계획]${CFG.API ? '' : '(견본)'}`; renderPl();
       if ($('#plDlg').open) renderGrid();
     } catch (e) { if (!PL.data) $('#plBody').innerHTML = `<div class="msg err">포장계획을 불러오지 못했습니다: ${esc(e.message)}</div>`; }
   }
@@ -1110,18 +1123,18 @@ dialog.pz{max-width:none}
     if (!W.days.includes(PL.day)) PL.day = W.days.includes(td) ? td : (W.days.find(x => W.rows.some(r => r.date === x)) || W.days[0]);
     $('#plDays').innerHTML = W.days.map(x => {
       const rs = W.rows.filter(r => r.date === x), wd = new Date(x + 'T00:00:00').getDay();
-      return `<button type="button" class="dy${x === td ? ' td' : ''}${wd === 0 ? ' sun' : wd === 6 ? ' sat' : ''}${rs.length ? '' : ' off'}" data-d="${x}" aria-pressed="${x === PL.day}"><span>${dow(x)}</span><b>${md(x)}</b><i>${rs.length ? man(qtyP(rs)) : '—'}</i></button>`;
+      return `<button type="button" class="dy${x === td ? ' td' : ''}${wd === 0 ? ' sun' : wd === 6 ? ' sat' : ''}${rs.length ? '' : ' off'}" data-d="${x}" aria-pressed="${x === PL.day}"><span>${dow(x)}</span><b>${md(x)}</b></button>`;
     }).join('');
-    $('#plWsum').innerHTML = W.rows.length ? `${PL.wk ? '차주' : '금주'} 계획 <b>${fmt(qtyP(W.rows))}</b> EA · ${W.lines.length}개 라인` : `${PL.wk ? '차주' : '금주'} 계획이 아직 없습니다`;
+    $('#plWsum').textContent = W.rows.length ? `${PL.data.at || ''}` : `${PL.wk ? '차주' : '금주'} 계획이 아직 없습니다`;
     $('#plOpen').disabled = !W.rows.length;
     const x = PL.day, rs = W.rows.filter(r => r.date === x);
     const on = W.lines.filter(l => rs.some(r => r.line === l)), idle = (PL.data.lines || W.lines).filter(l => !on.includes(l));
-    let h = `<div class="dsum"><span class="dd">${md(x)}(${dow(x)})${x === td ? '<em>오늘</em>' : ''}</span><span>계획 <b>${fmt(qtyP(rs))}</b> EA · ${on.length}개 라인</span></div>`;
+    let h = `<div class="dsum"><span class="dd">${md(x)}(${dow(x)})${x === td ? '<em>오늘</em>' : ''}</span></div>`;
     if (!rs.length) h += '<section class="card"><p class="empty" style="margin:0">이날은 포장계획이 없습니다.</p></section>';
     on.forEach(l => {
       const lr = rs.filter(r => r.line === l), q = qtyP(lr);
       h += `<section class="card lc"><div class="lh"><b>${esc(l)}</b><span>${q ? `<b>${fmt(q)}</b> EA` : '수량 없음'}</span></div>` +
-        W.shifts.map(s => { const ss = slotP(lr, s); return `<div class="sl"><em class="shf${s === '야간' ? ' n' : ''}">${esc(s)}</em><div class="st">${ss.length ? stepsP(ss) : '<p class="none">계획 없음</p>'}</div></div>`; }).join('') +
+        W.shifts.map(s => { const ss = slotP(lr, s); return `<div class="sl${s === '야간' ? ' n' : ''}"><em class="shf${s === '야간' ? ' n' : ''}">${esc(s)}</em><div class="st">${ss.length ? stepsP(ss) : '<p class="none">계획 없음</p>'}</div></div>`; }).join('') +
         '</section>';
     });
     if (rs.length && idle.length) h += `<p class="help" style="margin:0 2px">이날 계획 없는 라인: ${idle.map(esc).join(' · ')}</p>`;
@@ -1131,18 +1144,18 @@ dialog.pz{max-width:none}
   function renderGrid() {
     const W = plWeek(PL.wk), td = today();
     $('#plTitle').textContent = `${PL.wk ? '차주' : '금주'} ${md(W.mon)}~${md(W.days[W.days.length - 1])}`;
+    // 열 색: 오늘 = 주황, 토 = 연한 파랑, 일 = 연한 빨강
+    const cc = x => { const wd = new Date(x + 'T00:00:00').getDay(); return [wd === 6 ? 'sat' : wd === 0 ? 'sun' : '', x === td ? 'td' : ''].filter(Boolean).join(' '); };
     let h = '<table class="pgt"><thead><tr><th class="c0">라인</th>' +
-      W.days.map(x => `<th class="${x === td ? 'td' : ''}">${md(x)}<small>${dow(x)}</small></th>`).join('') + '<th>주 합계</th></tr></thead><tbody>';
+      W.days.map(x => `<th class="${cc(x)}">${md(x)}<small>${dow(x)}</small></th>`).join('') + '</tr></thead><tbody>';
     W.lines.forEach(l => {
       const lr = W.rows.filter(r => r.line === l);
       W.shifts.forEach((s, i) => {
-        h += `<tr class="${i ? '' : 'top'}"><th class="c0">${i ? '' : `<b>${esc(l)}</b>`}<em class="shf${s === '야간' ? ' n' : ''}">${esc(s)}</em></th>` +
-          W.days.map(x => { const ss = slotP(lr.filter(r => r.date === x), s); return `<td class="${x === td ? 'td' : ''}">${ss.length ? stepsP(ss, true) : ''}</td>`; }).join('') +
-          (i ? '' : `<td class="tt" rowspan="${W.shifts.length}">${fmt(qtyP(lr))}</td>`) + '</tr>';
+        h += `<tr class="${i ? '' : 'top'}${s === '야간' ? ' rn' : ' rd'}"><th class="c0">${i ? '' : `<b>${esc(l)}</b>`}<em class="shf${s === '야간' ? ' n' : ''}">${esc(s)}</em></th>` +
+          W.days.map(x => { const ss = slotP(lr.filter(r => r.date === x), s); return `<td class="${cc(x)}">${ss.length ? stepsP(ss, true) : ''}</td>`; }).join('') + '</tr>';
       });
     });
-    h += '</tbody><tfoot><tr><th class="c0">일 합계</th>' + W.days.map(x => `<td class="${x === td ? 'td' : ''}" style="text-align:right">${fmt(qtyP(W.rows.filter(r => r.date === x)))}</td>`).join('') +
-      `<td class="tt">${fmt(qtyP(W.rows))}</td></tr></tfoot></table>`;
+    h += '</tbody></table>';
     $('#plGrid').innerHTML = h;
     setZ(PL.z);
   }
