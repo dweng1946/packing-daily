@@ -178,6 +178,85 @@ input:disabled{opacity:.6}
 .thumbs figure.old span{position:absolute;left:4px;bottom:4px;background:rgba(15,20,28,.72);color:#fff;border-radius:6px;padding:0 6px;font-size:11px;font-weight:700}
 #subNote{border-color:var(--navy)}
 #subNote .btn,#secDone .btn{width:100%}
+/* 포장계획 탭(12/01): 금주 · 차주 — 요일 칩 → 라인 카드, 주간 전체 표는 확대 창(두 손가락 · ＋/－) */
+.tabs{grid-template-columns:repeat(4,1fr)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--soft);border-radius:12px;padding:4px}
+.seg button{border:0;border-radius:9px;background:transparent;color:var(--sub);font:inherit;font-weight:800;font-size:15px;min-height:50px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2;gap:1px}
+.seg button small{font-size:11.5px;font-weight:600;font-variant-numeric:tabular-nums}
+.seg button[aria-pressed="true"]{background:var(--navy);color:var(--navy-ink);box-shadow:0 1px 2px rgba(0,0,0,.15)}
+.days{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;padding:2px 0}
+.days::-webkit-scrollbar{display:none}
+.dy{flex:1 0 44px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:6px 0 5px;font:inherit;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;line-height:1.25;min-height:60px;position:relative}
+.dy span{font-size:11.5px;color:var(--sub);font-weight:700}
+.dy b{font-size:14px;font-variant-numeric:tabular-nums;letter-spacing:-.4px;font-weight:800}
+.dy i{font-style:normal;font-size:10.5px;color:var(--sub);font-variant-numeric:tabular-nums;font-weight:600}
+.dy.sun span{color:var(--bad)}.dy.sat span{color:var(--accent)}
+.dy.off{opacity:.5}
+.dy.td::after{content:'';position:absolute;top:4px;right:5px;width:6px;height:6px;border-radius:50%;background:var(--brand)}
+.dy[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:var(--navy-ink);opacity:1}
+.dy[aria-pressed="true"] span,.dy[aria-pressed="true"] i{color:var(--navy-ink);opacity:.85}
+.plbar{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;color:var(--sub);font-weight:600}
+.plbar b{color:var(--ink);font-variant-numeric:tabular-nums}
+.btn.zoom{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;font-size:15px}
+.btn.zoom svg{flex:none}
+.dsum{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:4px 2px 0;font-size:13px;color:var(--sub);font-weight:600;flex-wrap:wrap}
+.dsum .dd{font-size:17px;color:var(--ink);font-weight:800;letter-spacing:-.3px}
+.dsum .dd em{font-style:normal;font-size:12px;color:#fff;background:var(--brand);border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+.dsum b{color:var(--ink);font-size:16px;font-variant-numeric:tabular-nums}
+.lc{padding:12px 14px;gap:10px}
+.lh{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:9px;border-bottom:1px solid var(--line)}
+.lh b{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:800;letter-spacing:-.3px}
+.lh b::before{content:'';width:4px;height:16px;border-radius:2px;background:var(--brand)}
+.lh span{font-size:13px;color:var(--sub);font-weight:700;font-variant-numeric:tabular-nums}
+.lh span b{display:inline;font-size:14.5px;color:var(--navy)}.lh span b::before{display:none}
+.sl{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;align-items:start}
+.sl+.sl{padding-top:10px;border-top:1px dashed var(--line)}
+.shf{font-style:normal;display:inline-flex;align-items:center;justify-content:center;border-radius:7px;font-size:12px;font-weight:800;padding:2px 0;background:var(--navy);color:var(--navy-ink);line-height:1.5}
+.shf.n{background:#3B3F6B;color:#fff}
+.st{display:flex;flex-direction:column;gap:7px;min-width:0}
+.st .q{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.st .q>div{display:flex;flex-direction:column;min-width:0}
+.st .q b{font-size:14.5px;font-weight:700;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere}
+.st .q small{font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums}
+.st .q strong{font-size:16px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--navy);line-height:1.35}
+.st .q strong small{font-size:11px;font-weight:700;margin-left:2px}
+.tk{display:flex;flex-wrap:wrap;gap:5px}
+.tk i{font-style:normal;font-size:12px;font-weight:700;border-radius:6px;padding:2px 8px;background:var(--soft);color:var(--sub);line-height:1.45}
+.tk i.s{background:var(--accent-soft);color:var(--accent)}
+.tk i.x{background:var(--bad-soft);color:var(--bad)}
+.st .none{margin:0;font-size:13px;color:var(--sub)}
+dialog.pz{max-width:none}
+.pzhint{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:11.5px;line-height:1.35;color:var(--sub);padding:8px 14px;background:var(--card);border-bottom:1px solid var(--line)}
+.pzhint>span{text-align:right}
+.zm{display:flex;align-items:center;gap:5px;flex:none}
+.zm .pick{min-width:40px;min-height:38px;padding:0 10px;font-weight:800;white-space:nowrap}
+#plZv{font-size:12px;color:var(--sub);min-width:38px;text-align:center;font-variant-numeric:tabular-nums;font-weight:700}
+.st .q small .ea{color:var(--sub);white-space:nowrap}
+@media (max-width:360px){.pzhint>span{display:none}}
+.pzb{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;--z:1;background:var(--bg);overscroll-behavior:contain}
+.pgt{border-collapse:separate;border-spacing:0;font-size:calc(11.5px*var(--z));line-height:1.3;background:var(--card);margin:0 calc(24px*var(--z)) calc(24px*var(--z)) 0}
+.pgt th,.pgt td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:calc(5px*var(--z)) calc(6px*var(--z));vertical-align:top;text-align:left}
+.pgt thead th{position:sticky;top:0;z-index:2;background:var(--navy);color:var(--navy-ink);font-weight:800;text-align:center;white-space:nowrap;padding:calc(7px*var(--z)) calc(4px*var(--z))}
+.pgt thead th small{font-weight:600;opacity:.8;margin-left:.2em}
+.pgt thead th.td{background:var(--brand);color:#fff}
+.pgt td{width:calc(122px*var(--z));min-width:calc(122px*var(--z));max-width:calc(122px*var(--z))}
+.pgt td.td{background:var(--warn-soft)}
+.pgt .c0{position:sticky;left:0;z-index:1;background:var(--card);min-width:calc(74px*var(--z));max-width:calc(74px*var(--z));box-shadow:1px 0 0 var(--frame)}
+.pgt thead .c0{z-index:3;background:var(--navy)}
+.pgt tbody .c0 b{display:block;font-weight:800;word-break:keep-all;margin-bottom:calc(3px*var(--z))}
+.pgt .shf{font-size:.9em;padding:0 .5em;border-radius:5px}
+.pgt tr.top>*{border-top:2px solid var(--frame)}
+.pgt .q{display:flex;flex-direction:column;margin-bottom:calc(4px*var(--z))}
+.pgt .q:last-child{margin-bottom:0}
+.pgt .q b{font-weight:700;word-break:keep-all;overflow-wrap:anywhere}
+.pgt .q span{color:var(--sub);font-variant-numeric:tabular-nums;font-size:.92em}
+.pgt .q span em{font-style:normal;color:var(--navy);font-weight:800}
+.pgt .tk{gap:calc(3px*var(--z));margin-bottom:calc(4px*var(--z))}
+.pgt .tk:last-child{margin-bottom:0}
+.pgt .tk i{font-size:.88em;padding:0 .45em;border-radius:4px}
+.pgt .tt{min-width:calc(68px*var(--z));text-align:right;font-weight:800;font-variant-numeric:tabular-nums;background:var(--soft);vertical-align:middle}
+.pgt tfoot th,.pgt tfoot td{background:var(--soft);font-weight:800;text-align:right;font-variant-numeric:tabular-nums;border-top:2px solid var(--frame)}
+.pgt tfoot .c0{text-align:left;background:var(--soft)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -191,6 +270,7 @@ input:disabled{opacity:.6}
     <button type="button" role="tab" data-t="in" aria-selected="true">실적 입력</button>
     <button type="button" role="tab" data-t="stat" aria-selected="false">실적현황</button>
     <button type="button" role="tab" data-t="ph" aria-selected="false">작업일보</button>
+    <button type="button" role="tab" data-t="pl" aria-selected="false">포장계획</button>
   </nav>
 
   <!-- 실적현황: PIN 없이 누구나(작업자 이름 · 메모는 표시하지 않음) -->
@@ -213,6 +293,18 @@ input:disabled{opacity:.6}
     <p class="help" style="margin:0 2px">최근 3일 · 최신 Shift가 위. 사진을 누르면 세부 내용(품목 · 제조번호 · 목표/실적 · 진도율 · 사유)이 열립니다. 작업자와 메모는 팀 PIN을 등록한 휴대폰에서만 보입니다.</p>
   </div>
   <dialog id="phDlg" class="pv" aria-labelledby="pvTitle"><div class="pvh"><b id="pvTitle"></b><button type="button" class="pick" id="pvClose">닫기</button></div><div id="pvBody" class="pvb"></div></dialog>
+  <!-- 포장계획(12/01): 금주 · 차주 — 시트 [포장계획] 그대로, PIN 없이 누구나 -->
+  <div id="secPl" class="wrap" hidden>
+    <section class="card">
+      <div class="seg" id="plSeg"><button type="button" data-w="0" aria-pressed="true">금주<small>—</small></button><button type="button" data-w="1" aria-pressed="false">차주<small>—</small></button></div>
+      <div class="days" id="plDays"></div>
+      <div class="plbar"><span id="plWsum">불러오는 중</span><button type="button" class="pick" id="plSync">새로고침</button></div>
+      <button type="button" class="btn sub zoom" id="plOpen"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>주간 전체 표로 크게 보기</button>
+    </section>
+    <div id="plBody" class="wrap"></div>
+    <p class="help" style="margin:0 2px"><span id="plTime"></span> 숫자 = 생산(수량) 단계 목표량(EA). 회색 칸은 세팅 · 청소 등 작업, 파란 칸은 지원 · 시험생산, 빨간 칸은 가동 불가입니다.</p>
+  </div>
+  <dialog id="plDlg" class="pv pz" aria-labelledby="plTitle"><div class="pvh"><b id="plTitle"></b><button type="button" class="pick" id="plClose">닫기</button></div><div class="pzhint"><div class="zm"><button type="button" class="pick" data-z="-" aria-label="축소">－</button><span id="plZv">100%</span><button type="button" class="pick" data-z="+" aria-label="확대">＋</button><button type="button" class="pick" data-z="fit">한 화면에</button></div><span>두 손가락으로 확대 · 축소<br>가로 화면이 더 넓어요</span></div><div id="plGrid" class="pzb"></div></dialog>
   <div class="demo" id="demoNote" hidden>견본 화면입니다 — 제출해도 저장되지 않습니다(시트 연결 전). 작업자 명단도 견본입니다.</div>
   <div id="loadMsg" class="msg" hidden></div>
 
@@ -306,7 +398,7 @@ input:disabled{opacity:.6}
 
   let D = null;                       // { plan, lines, shifts, reasons, progress }
   let who = store.get('pk_who') || null;
-  let tab = location.hash === '#status' ? 'stat' : location.hash === '#photos' ? 'ph' : 'in';
+  let tab = location.hash === '#status' ? 'stat' : location.hash === '#photos' ? 'ph' : location.hash === '#plan' ? 'pl' : 'in';
   const S = { date: '', shift: '', line: '', slots: [], by: {}, sel: new Set(), stages: [], progress: '', reasons: new Set(), photos: [], uid: 0, edit: null, keep: [], last: null };
 
   // ── 데이터 불러오기(팀 PIN이 맞으면 작업자 명단도 받음) — 시트를 매번 새로 읽으므로 시트 수정이 바로 반영됨
@@ -614,14 +706,15 @@ input:disabled{opacity:.6}
   // ── 탭: 실적 입력 / 실적현황(#status 링크로 바로 열림, PIN 없이 누구나)
   function setTab(t) {
     tab = t;
-    try { history.replaceState(null, '', t === 'stat' ? '#status' : t === 'ph' ? '#photos' : location.pathname + location.search); } catch (e) {}
+    try { history.replaceState(null, '', t === 'stat' ? '#status' : t === 'ph' ? '#photos' : t === 'pl' ? '#plan' : location.pathname + location.search); } catch (e) {}
     document.querySelectorAll('.tabs [data-t]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.t === t)));
     $('#secStat').hidden = t !== 'stat';
     $('#secPh').hidden = t !== 'ph';
+    $('#secPl').hidden = t !== 'pl';
     $('.top .who').style.visibility = t !== 'in' ? 'hidden' : '';
     if (t !== 'in') {
       ['#secWho', '#form', '#bar', '#secDone', '#loadMsg', '#demoNote'].forEach(s => { $(s).hidden = true; });
-      if (t === 'stat') loadStat(); else loadPh(true);
+      if (t === 'stat') loadStat(); else if (t === 'ph') loadPh(true); else loadPl();
     } else {
       $('#demoNote').hidden = !!CFG.API || !D;
       renderWho();
@@ -956,6 +1049,148 @@ input:disabled{opacity:.6}
     if (history.state && history.state.pv) window.addEventListener('popstate', () => setTimeout(go, 0), { once: true }); else setTimeout(go, 0);
     closePv();
   });
+
+  // ── 포장계획(금주 · 차주, 12/01): 시트 [포장계획]을 그대로 보여 줌 — PIN 없이 누구나, 작업자 이름 없음
+  const PL = { wk: 0, day: '', data: null, z: Number(store.get('pk_plz')) || 1 };
+  const SHO = s => s === '주간' ? 0 : s === '야간' ? 1 : 2;
+  const isCaseP = r => /case|케이스/i.test(r.product + ' ' + r.task);
+  const qtyP = rs => rs.filter(r => r.kind === '수량' && !isCaseP(r)).reduce((t, r) => t + Number(r.target || 0), 0);
+  const man = q => q >= 10000 ? (q / 10000).toFixed(1).replace(/\.0$/, '') + '만' : fmt(q);
+  const pname = p => { const s = String(p || ''); return { n: s.replace(/\s*\([^)]*\)\s*/g, ' ').trim() || s, x: (s.match(/\(([^)]*)\)/g) || []).map(t => t.slice(1, -1)).join(' · ') }; };
+  const tcls = t => /불가|중단/.test(t) ? 'x' : /지원|테스트|시험|임상|리라벨|지연/.test(t) ? 's' : '';
+  const slotP = (rs, s) => rs.filter(r => r.shift === s).sort((a, b) => a.step - b.step);
+  function plWeek(k) {
+    const mon = addDays(monOf(today()), k * 7), sun = addDays(mon, 6);
+    const rows = ((PL.data && PL.data.plan) || []).filter(r => r.date >= mon && r.date <= sun);
+    const days = []; for (let i = 0; i < 7; i++) { const x = addDays(mon, i); if (i < 6 || rows.some(r => r.date === x)) days.push(x); }
+    const lines = uniq([...(PL.data.lines || []), ...rows.map(r => r.line)]).filter(l => rows.some(r => r.line === l));
+    const shifts = uniq(rows.map(r => r.shift)).sort((a, b) => SHO(a) - SHO(b));
+    return { mon, rows, days, lines, shifts: shifts.length ? shifts : ['주간', '야간'] };
+  }
+  function stepsP(rs, mini) {
+    // 순서대로: 작업(세팅 · 청소 …)은 알약 한 줄로, 같은 품목이 이어지면(제조번호만 다름) 품목명 한 번 + 제조번호 목록
+    const bl = [];
+    rs.forEach(r => {
+      const last = bl[bl.length - 1];
+      if (r.kind !== '수량') { if (last && last.t === 'k') last.a.push(r.task || r.product || '작업'); else bl.push({ t: 'k', a: [r.task || r.product || '작업'] }); return; }
+      if (last && last.t === 'q' && last.p === r.product) last.a.push(r); else bl.push({ t: 'q', p: r.product, a: [r] });
+    });
+    const q = r => Number(r.target) > 0 ? fmt(r.target) : '—';
+    return bl.map(b => {
+      if (b.t === 'k') return `<div class="tk">${b.a.map(t => `<i class="${tcls(t)}">${esc(t)}</i>`).join('')}</div>`;
+      const p = pname(b.p), u = isCaseP(b.a[0]) ? '' : 'EA', tot = b.a.reduce((t, r) => t + Number(r.target || 0), 0);
+      if (mini) return `<div class="q"><b>${esc(p.n)}</b>${b.a.map(r => `<span>${esc(r.lot || '')}${r.lot ? ' · ' : ''}<em>${q(r)}</em></span>`).join('')}</div>`;
+      const same = b.a.every(r => r.target === b.a[0].target);
+      const lots = b.a.length === 1 ? esc(b.a[0].lot || '')
+        : same ? `${b.a.map(r => esc(r.lot || '')).join(' · ')} <span class="ea">(${b.a.length}로트 × ${q(b.a[0])})</span>`
+        : b.a.map(r => `${esc(r.lot || '')} ${q(r)}`).join(' · ');
+      return `<div class="q"><div><b>${esc(p.n)}</b><small>${[p.x && esc(p.x), lots].filter(Boolean).join(' · ') || '&nbsp;'}</small></div><strong>${tot > 0 ? fmt(tot) : '—'}<small>${u}</small></strong></div>`;
+    }).join('');
+  }
+  async function loadPl() {
+    const from = monOf(today()), to = addDays(from, 13);
+    if (!PL.data) $('#plBody').innerHTML = '<p class="empty">불러오는 중…</p>';
+    try {
+      let d;
+      if (CFG.API) {
+        const r = await fetch(`${CFG.API}?action=plan&from=${from}&to=${to}&t=${Date.now()}`, { cache: 'no-store' });
+        d = await r.json(); if (!d.ok) throw new Error(d.error || '불러오기 실패');
+      } else d = await (await fetch('data/demo_plan.json', { cache: 'no-store' })).json();
+      PL.data = d; renderPl();
+      $('#plTime').textContent = `${hhmm(new Date())} 기준 시트 [포장계획]${CFG.API ? '' : '(견본)'}.`;
+      if ($('#plDlg').open) renderGrid();
+    } catch (e) { if (!PL.data) $('#plBody').innerHTML = `<div class="msg err">포장계획을 불러오지 못했습니다: ${esc(e.message)}</div>`; }
+  }
+  function renderPl() {
+    if (!PL.data) return;
+    const td = today();
+    [0, 1].forEach(k => { const W = plWeek(k); $(`#plSeg [data-w="${k}"] small`).textContent = `${md(W.mon)}(월) ~ ${md(W.days[W.days.length - 1])}(${dow(W.days[W.days.length - 1])})`; });
+    document.querySelectorAll('#plSeg [data-w]').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.w) === PL.wk)));
+    const W = plWeek(PL.wk);
+    if (!W.days.includes(PL.day)) PL.day = W.days.includes(td) ? td : (W.days.find(x => W.rows.some(r => r.date === x)) || W.days[0]);
+    $('#plDays').innerHTML = W.days.map(x => {
+      const rs = W.rows.filter(r => r.date === x), wd = new Date(x + 'T00:00:00').getDay();
+      return `<button type="button" class="dy${x === td ? ' td' : ''}${wd === 0 ? ' sun' : wd === 6 ? ' sat' : ''}${rs.length ? '' : ' off'}" data-d="${x}" aria-pressed="${x === PL.day}"><span>${dow(x)}</span><b>${md(x)}</b><i>${rs.length ? man(qtyP(rs)) : '—'}</i></button>`;
+    }).join('');
+    $('#plWsum').innerHTML = W.rows.length ? `${PL.wk ? '차주' : '금주'} 계획 <b>${fmt(qtyP(W.rows))}</b> EA · ${W.lines.length}개 라인` : `${PL.wk ? '차주' : '금주'} 계획이 아직 없습니다`;
+    $('#plOpen').disabled = !W.rows.length;
+    const x = PL.day, rs = W.rows.filter(r => r.date === x);
+    const on = W.lines.filter(l => rs.some(r => r.line === l)), idle = (PL.data.lines || W.lines).filter(l => !on.includes(l));
+    let h = `<div class="dsum"><span class="dd">${md(x)}(${dow(x)})${x === td ? '<em>오늘</em>' : ''}</span><span>계획 <b>${fmt(qtyP(rs))}</b> EA · ${on.length}개 라인</span></div>`;
+    if (!rs.length) h += '<section class="card"><p class="empty" style="margin:0">이날은 포장계획이 없습니다.</p></section>';
+    on.forEach(l => {
+      const lr = rs.filter(r => r.line === l), q = qtyP(lr);
+      h += `<section class="card lc"><div class="lh"><b>${esc(l)}</b><span>${q ? `<b>${fmt(q)}</b> EA` : '수량 없음'}</span></div>` +
+        W.shifts.map(s => { const ss = slotP(lr, s); return `<div class="sl"><em class="shf${s === '야간' ? ' n' : ''}">${esc(s)}</em><div class="st">${ss.length ? stepsP(ss) : '<p class="none">계획 없음</p>'}</div></div>`; }).join('') +
+        '</section>';
+    });
+    if (rs.length && idle.length) h += `<p class="help" style="margin:0 2px">이날 계획 없는 라인: ${idle.map(esc).join(' · ')}</p>`;
+    $('#plBody').innerHTML = h;
+    const sel = $('#plDays [aria-pressed="true"]'); if (sel) { const c = $('#plDays'); c.scrollLeft = Math.max(0, sel.offsetLeft - (c.clientWidth - sel.offsetWidth) / 2); }
+  }
+  function renderGrid() {
+    const W = plWeek(PL.wk), td = today();
+    $('#plTitle').textContent = `${PL.wk ? '차주' : '금주'} ${md(W.mon)}~${md(W.days[W.days.length - 1])}`;
+    let h = '<table class="pgt"><thead><tr><th class="c0">라인</th>' +
+      W.days.map(x => `<th class="${x === td ? 'td' : ''}">${md(x)}<small>${dow(x)}</small></th>`).join('') + '<th>주 합계</th></tr></thead><tbody>';
+    W.lines.forEach(l => {
+      const lr = W.rows.filter(r => r.line === l);
+      W.shifts.forEach((s, i) => {
+        h += `<tr class="${i ? '' : 'top'}"><th class="c0">${i ? '' : `<b>${esc(l)}</b>`}<em class="shf${s === '야간' ? ' n' : ''}">${esc(s)}</em></th>` +
+          W.days.map(x => { const ss = slotP(lr.filter(r => r.date === x), s); return `<td class="${x === td ? 'td' : ''}">${ss.length ? stepsP(ss, true) : ''}</td>`; }).join('') +
+          (i ? '' : `<td class="tt" rowspan="${W.shifts.length}">${fmt(qtyP(lr))}</td>`) + '</tr>';
+      });
+    });
+    h += '</tbody><tfoot><tr><th class="c0">일 합계</th>' + W.days.map(x => `<td class="${x === td ? 'td' : ''}" style="text-align:right">${fmt(qtyP(W.rows.filter(r => r.date === x)))}</td>`).join('') +
+      `<td class="tt">${fmt(qtyP(W.rows))}</td></tr></tfoot></table>`;
+    $('#plGrid').innerHTML = h;
+    setZ(PL.z);
+  }
+  function setZ(z, cx, cy) {
+    const g = $('#plGrid'), old = PL.z;
+    PL.z = Math.min(2, Math.max(0.35, z));
+    // 두 손가락 가운데(또는 화면 가운데)를 기준으로 확대 — 보던 곳이 그대로 남게
+    const mx = cx ?? g.clientWidth / 2, my = cy ?? g.clientHeight / 2;
+    const px = (g.scrollLeft + mx) / old, py = (g.scrollTop + my) / old;
+    g.style.setProperty('--z', PL.z.toFixed(3));
+    g.scrollLeft = px * PL.z - mx; g.scrollTop = py * PL.z - my;
+    $('#plZv').textContent = Math.round(PL.z * 100) + '%';
+    store.set('pk_plz', PL.z);
+  }
+  function fitZ() { const g = $('#plGrid'), t = g.querySelector('table'); if (t) setZ(PL.z * (g.clientWidth - 2) / (t.offsetWidth + 24 * PL.z), 0, 0); }
+  function openPl() {
+    const dl = $('#plDlg'); renderGrid();
+    if (!dl.open) { dl.showModal(); try { history.pushState({ pl: 1 }, ''); } catch (e) {} }
+    // 오늘 칸이 보이게
+    const g = $('#plGrid'), th = g.querySelector('thead th.td'), c0 = g.querySelector('thead .c0');
+    g.scrollTop = 0; g.scrollLeft = th && c0 ? Math.max(0, th.offsetLeft - c0.offsetWidth) : 0;
+  }
+  function closePl() { const dl = $('#plDlg'); if (dl.open) dl.close(); }
+  $('#plDlg').addEventListener('close', () => { if (history.state && history.state.pl) history.back(); });
+  window.addEventListener('popstate', () => closePl());
+  $('#plClose').onclick = closePl;
+  $('#plOpen').onclick = openPl;
+  $('#plDlg').querySelector('.zm').addEventListener('click', e => {
+    const b = e.target.closest('[data-z]'); if (!b) return;
+    if (b.dataset.z === 'fit') fitZ(); else setZ(PL.z * (b.dataset.z === '+' ? 1.25 : 0.8));
+  });
+  (function pinch() {
+    const g = $('#plGrid'); let p = null;
+    const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    const mid = t => { const r = g.getBoundingClientRect(); return [(t[0].clientX + t[1].clientX) / 2 - r.left, (t[0].clientY + t[1].clientY) / 2 - r.top]; };
+    g.addEventListener('touchstart', e => { if (e.touches.length === 2) p = { d: dist(e.touches), z: PL.z }; }, { passive: true });
+    g.addEventListener('touchmove', e => {
+      if (!p || e.touches.length !== 2) return;
+      e.preventDefault(); const [x, y] = mid(e.touches); setZ(p.z * dist(e.touches) / p.d, x, y);
+    }, { passive: false });
+    g.addEventListener('touchend', e => { if (e.touches.length < 2) p = null; });
+    g.addEventListener('wheel', e => { if (!e.ctrlKey) return; e.preventDefault(); const r = g.getBoundingClientRect(); setZ(PL.z * (e.deltaY < 0 ? 1.1 : 0.9), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+  })();
+  $('#plSeg').onclick = e => { const b = e.target.closest('[data-w]'); if (!b || Number(b.dataset.w) === PL.wk) return; PL.wk = Number(b.dataset.w); PL.day = ''; renderPl(); };
+  $('#plDays').onclick = e => { const b = e.target.closest('[data-d]'); if (!b) return; PL.day = b.dataset.d; renderPl(); };
+  $('#plSync').onclick = () => loadPl();
+  setInterval(() => { if (tab === 'pl' && document.visibilityState === 'visible') loadPl(); }, 300000);
+  document.addEventListener('visibilitychange', () => { if (tab === 'pl' && document.visibilityState === 'visible') loadPl(); });
 
   function esc(s) { return String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
   function uniq(a) { return [...new Set(a)]; }
