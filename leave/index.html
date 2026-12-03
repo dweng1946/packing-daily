@@ -564,10 +564,18 @@ input:disabled{opacity:.5}
     if (!needOk(list).length) return '<div class="iss ok"><span class="ic">✓</span><div>점검 통과 — 바로 등록됩니다</div></div>' + list.map(c => `<div class="iss info"><span class="ic">i</span><div>${esc(String(c.msg).replace('승인 필요', '검토 필요'))}${c.names ? ` <small>${c.names.map(esc).join(', ')}</small>` : ''}</div></div>`).join('');
     return list.map(c => {
       let alt = '';
-      if (altDay && c.code === 'short') {
+      if (altDay && c.code === 'short' && c.pos) {
         const off = new Set(activeOn(altDay).map(r => r.name));
-        const cands = ctxBase().qual[c.pos].filter(n => !off.has(n));
+        const cands = (ctxBase().qual[c.pos] || []).filter(n => !off.has(n));
         alt = `<small>대체 가능 : ${cands.length ? cands.map(esc).join(', ') : '없음'}</small>`;
+      } else if (altDay && c.code === 'short' && c.crew) {
+        // v5 근무조 : 비는 좌석마다 이 조 밖(다른 조 · 조 편성 밖)에서 그 좌석 A · B 인원(그날 휴가자 제외)
+        const off = new Set(activeOn(altDay).map(r => r.name)), X = ctxBase(), mem = X.crews[c.crew] || [];
+        const crewOf = n => { const r = D.roster.find(x => x.name === n); return r && r.crew ? r.crew : '조 편성 밖'; };
+        alt = (c.seats || []).map(s => {
+          const cands = D.roster.filter(r => r.active && !off.has(r.name) && mem.indexOf(r.name) < 0 && X.seatSkills[r.name] && X.seatSkills[r.name][s]).map(r => `${esc(r.name)}(${esc(crewOf(r.name))})`);
+          return `<small>${esc(s)} 지원 가능 : ${cands.length ? cands.join(', ') : '없음'}</small>`;
+        }).join('');
       }
       return `<div class="iss ${c.lv}"><span class="ic">${c.lv === 'red' ? '!' : c.lv === 'info' ? 'i' : '▲'}</span><div>${esc(String(c.msg).replace('승인 필요', '검토 필요'))}${c.names ? ` <small>${c.names.map(esc).join(', ')}</small>` : ''}${alt}</div></div>`;
     }).join('');
