@@ -250,7 +250,7 @@ input:disabled{opacity:.5}
         <div class="mbar"><button class="arw" id="calPrev" type="button" aria-label="이전 달">‹</button><div class="seg" id="calSeg"></div><button class="arw" id="calNext" type="button" aria-label="다음 달">›</button></div>
         <div class="sumrow" id="calSum"></div>
         <div class="cal" id="calGrid"></div>
-        <div class="legend"><span><i style="background:var(--accent-soft)"></i>휴가 있음</span><span><i style="background:var(--bad)"></i>승인 필요(2명 초과 · 라인 정지 예상)</span><span><i style="background:var(--brand);border-radius:50%"></i>내 휴가</span></div>
+        <div class="legend"><span><i style="background:var(--accent-soft)"></i>휴가 있음</span><span><i style="background:var(--bad)"></i>검토 필요(2명 초과 · 라인 정지 예상)</span><span><i style="background:var(--brand);border-radius:50%"></i>내 휴가</span></div>
       </div>
       <div class="card" id="dayCard" hidden></div>
     </section>
@@ -355,7 +355,7 @@ input:disabled{opacity:.5}
     const names = Object.keys(per);
     const total = names.reduce((a, n) => a + per[n].cap, 0);
     const out = [];
-    if (total > ctx.dayCap) out.push({ lv: 'red', code: 'cap', msg: '같은 날 휴가 ' + total + '명 — ' + ctx.dayCap + '명 초과, 파트장 · 팀장 승인 필요' });
+    if (total > ctx.dayCap) out.push({ lv: 'red', code: 'cap', msg: '같은 날 휴가 ' + total + '명 — ' + ctx.dayCap + '명 초과, 파트장 · 팀장 검토 필요' });
     const dup = [], dupN = [];
     ctx.positions.forEach(p => {
       const qual = ctx.qual[p] || [];
@@ -532,7 +532,7 @@ input:disabled{opacity:.5}
 
   /* ── 공통 : 이슈 · 묶음 줄 ── */
   function issueHtml(list, altDay) {
-    if (!needOk(list).length) return '<div class="iss ok"><span class="ic">✓</span><div>점검 통과 — 바로 등록됩니다</div></div>' + list.map(c => `<div class="iss info"><span class="ic">i</span><div>${esc(c.msg)}${c.names ? ` <small>${c.names.map(esc).join(', ')}</small>` : ''}</div></div>`).join('');
+    if (!needOk(list).length) return '<div class="iss ok"><span class="ic">✓</span><div>점검 통과 — 바로 등록됩니다</div></div>' + list.map(c => `<div class="iss info"><span class="ic">i</span><div>${esc(String(c.msg).replace('승인 필요', '검토 필요'))}${c.names ? ` <small>${c.names.map(esc).join(', ')}</small>` : ''}</div></div>`).join('');
     return list.map(c => {
       let alt = '';
       if (altDay && c.code === 'short') {
@@ -540,7 +540,7 @@ input:disabled{opacity:.5}
         const cands = ctxBase().qual[c.pos].filter(n => !off.has(n));
         alt = `<small>대체 가능 : ${cands.length ? cands.map(esc).join(', ') : '없음'}</small>`;
       }
-      return `<div class="iss ${c.lv}"><span class="ic">${c.lv === 'red' ? '!' : c.lv === 'info' ? 'i' : '▲'}</span><div>${esc(c.msg)}${c.names ? ` <small>${c.names.map(esc).join(', ')}</small>` : ''}${alt}</div></div>`;
+      return `<div class="iss ${c.lv}"><span class="ic">${c.lv === 'red' ? '!' : c.lv === 'info' ? 'i' : '▲'}</span><div>${esc(String(c.msg).replace('승인 필요', '검토 필요'))}${c.names ? ` <small>${c.names.map(esc).join(', ')}</small>` : ''}${alt}</div></div>`;
     }).join('');
   }
   function groupRow(g, o) {
