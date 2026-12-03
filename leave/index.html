@@ -364,7 +364,15 @@ input:disabled{opacity:.5}
     const cnt = s => ppl.filter(p => ok(p, s)).length;
     return seats.slice().sort((a, b) => cnt(a) - cnt(b)).filter(s => !aug(s, {})).sort((a, b) => seats.indexOf(a) - seats.indexOf(b));
   }
-  function checkDay(rows, ctx) {
+  // v6 그날 근무 시간대 — Apps Script shiftOf_ 와 같음
+  function shiftOf(base, date, rot) {
+    const own = String(base).slice(0, 2), other = own === '주간' ? '야간' : '주간';
+    if (!rot || !rot.swap || !date || date < rot.swap) return own;
+    const k = Math.floor(Math.round((pd(date) - pd(rot.swap)) / 864e5) / (7 * (rot.cycle || 2)));
+    return k % 2 === 0 ? other : own;
+  }
+  const crewName = (ctx, cr) => (ctx.crewLead || {})[cr] ? ctx.crewLead[cr] + ' 조' : cr;
+  function checkDay(rows, ctx, date) {
     const per = {};
     rows.forEach(r => { const p = per[r.name] || (per[r.name] = { days: 0, cap: 0 }); p.days = Math.min(1, p.days + r.days); if (r.cap !== false) p.cap = Math.min(1, p.cap + r.days); });
     const names = Object.keys(per);
@@ -372,7 +380,7 @@ input:disabled{opacity:.5}
     const out = [];
     if (total > ctx.dayCap) out.push({ lv: 'red', code: 'cap', msg: '같은 날 휴가 ' + total + '명 — ' + ctx.dayCap + '명 초과, 파트장 · 팀장 검토 필요' });
     const dup = [], dupN = [];
-    const byCrew = ctx.crews && Object.keys(ctx.crews).length > 0;
+    const byCrew = ctx.crews && Object.keys(ctx.crews).length > 0 && (!ctx.rot || !ctx.rot.from || (date && date >= ctx.rot.from));
     ctx.positions.forEach(p => {
       const qual = ctx.qual[p] || [];
       const off = names.filter(n => qual.indexOf(n) >= 0);
@@ -388,7 +396,7 @@ input:disabled{opacity:.5}
       const left = mem.filter(n => off.indexOf(n) < 0);
       const miss = unfilled(left, ctx.seatCols, ctx.seatSkills);
       if (miss.length) out.push({ lv: 'red', code: 'short', crew: cr, seats: miss,
-        msg: '라인 정지 예상 — ' + cr + ' ' + miss.join(' · ') + ' 채울 사람 없음(휴가 ' + off.join(', ') + ' · 남은 조원 ' + left.length + '명 / ' + ctx.seatCols.length + '석)' });
+        msg: '라인 정지 예상 — ' + crewName(ctx, cr) + (ctx.rot && ctx.rot.from ? '(' + shiftOf(cr, date, ctx.rot) + ')' : '') + ' ' + miss.join(' · ') + ' 채울 사람 없음(휴가 ' + off.join(', ') + ' · 남은 조원 ' + left.length + '명 / ' + ctx.seatCols.length + '석)' });
     });
     if (dup.length) out.push({ lv: 'info', code: 'dup', names: dupN, msg: '참고 : 같은 설비 역량 동시 휴가 — ' + dup.join(' · ') });   // 안내만(승인 불필요)
     return out;
@@ -404,8 +412,11 @@ input:disabled{opacity:.5}
     D.positions.forEach(p => { qual[p] = D.roster.filter(r => r.active && D.cfg.qualGrades.indexOf(r.skills[p]) >= 0).map(r => r.name); });
     // v5 근무조 : roster.crew(주간 조 · 야간 조) + roster.seats(좌석별 A · B) — Apps Script v5부터 옴
     const crews = {}, seatSkills = {};
-    if (D.seatCols) D.roster.forEach(r => { seatSkills[r.name] = r.seats || {}; if (r.active && r.crew) (crews[r.crew] = crews[r.crew] || []).push(r.name); });
-    return (CTX = { dayCap: D.cfg.dayCap, approveAt: D.cfg.approveAt, need: D.cfg.need, needs: D.needs || {}, positions: D.positions, qual, crews, seatCols: D.seatCols || [], seatSkills });
+    const crewLead = {};
+    if (D.seatCols) D.roster.forEach(r => { seatSkills[r.name] = r.seats || {}; if (r.active && r.crew) { (crews[r.crew] = crews[r.crew] || []).push(r.name); if (/라인장/.test(r.seat || '')) crewLead[r.crew] = r.name; } });
+    // v6 : 근무조 적용 시작일 · 첫 교대일 · 교대 주기(주) — Apps Script v6부터 옴
+    const rot = { from: D.cfg.crewFrom || '', swap: D.cfg.crewSwap || '', cycle: D.cfg.crewCycle || 2 };
+    return (CTX = { dayCap: D.cfg.dayCap, approveAt: D.cfg.approveAt, need: D.cfg.need, needs: D.needs || {}, positions: D.positions, qual, crews, seatCols: D.seatCols || [], seatSkills, crewLead, rot });
   }
   const typeOf = n => D.types.find(t => t.name === n) || { name: n, days: 1, kind: '휴가', color: '#6B7A90', cap: true };
   const colorOf = l => l.masked ? '#6B7A90' : typeOf(l.type).color;
@@ -417,7 +428,7 @@ input:disabled{opacity:.5}
   function dayCheck(date, cand, exceptGid) {
     const rows = activeOn(date, exceptGid).map(l => { const t = typeOf(l.type); return { name: l.name, type: l.type, days: l.days, kind: t.kind, cap: l.masked ? true : t.cap }; });
     if (cand) rows.push(cand);
-    return checkDay(rows, ctxBase());
+    return checkDay(rows, ctxBase(), date);
   }
   const isHol = d => (D.holidays || []).find(h => h.date === d);
   function workDays(start, end) {
@@ -571,7 +582,7 @@ input:disabled{opacity:.5}
       } else if (altDay && c.code === 'short' && c.crew) {
         // v5 근무조 : 비는 좌석마다 이 조 밖(다른 조 · 조 편성 밖)에서 그 좌석 A · B 인원(그날 휴가자 제외)
         const off = new Set(activeOn(altDay).map(r => r.name)), X = ctxBase(), mem = X.crews[c.crew] || [];
-        const crewOf = n => { const r = D.roster.find(x => x.name === n); return r && r.crew ? r.crew : '조 편성 밖'; };
+        const crewOf = n => { const r = D.roster.find(x => x.name === n); return r && r.crew ? crewName(X, r.crew) + (X.rot && X.rot.from ? ' ' + shiftOf(r.crew, altDay, X.rot) : '') : '조 편성 밖'; };
         alt = (c.seats || []).map(s => {
           const cands = D.roster.filter(r => r.active && !off.has(r.name) && mem.indexOf(r.name) < 0 && X.seatSkills[r.name] && X.seatSkills[r.name][s]).map(r => `${esc(r.name)}(${esc(crewOf(r.name))})`);
           return `<small>${esc(s)} 지원 가능 : ${cands.length ? cands.join(', ') : '없음'}</small>`;
@@ -854,7 +865,9 @@ input:disabled{opacity:.5}
     const c = D.cfg;
     $('#rvRule').innerHTML = `같은 날 휴가 <b>${c.dayCap}명까지 바로 등록</b>(연차 · 보건 · 반차 등 합산, 반차 0.5) · <b>${c.dayCap}명 초과</b> 또는 <b>라인 정지 예상</b>(${Object.keys(ctxBase().crews).length ? '근무조별로 휴가자를 뺀 조원이 좌석 ' + ctxBase().seatCols.length + '개를 A · B 등급으로 다 채우지 못하는 날' : '묶음별 가능 인원 < 라인 수 × 주·야 ' + c.need + '명'}) → 검토대기 · 같은 설비 역량 동시 휴가는 참고 안내만<br>`
       + `유자격 등급 <b>${esc(c.qualGrades.join(', '))}</b> · 시작일 <b>당월 포함 ${c.months}개월</b> 안 · 토요일 ${c.sat ? '사용일 포함' : '사용일 제외'} · 보건휴가 유형 ${c.healthOpen ? '공개' : '본인 · 승인자만'}<br>`
-      + (Object.keys(ctxBase().crews).length ? `근무조 : ${Object.entries(ctxBase().crews).map(([k, v]) => `<b>${esc(k)}</b> ${v.length}명(${v.map(esc).join(' · ')})`).join(' / ')}`
+      + (Object.keys(ctxBase().crews).length ? `근무조 : ${Object.entries(ctxBase().crews).map(([k, v]) => `<b>${esc(crewName(ctxBase(), k))}</b> ${v.length}명(${v.map(esc).join(' · ')})`).join(' / ')}`
+        + (ctxBase().rot.from ? `<br>근무조 점검은 <b>${md(ctxBase().rot.from)}부터</b>(그 전 날짜는 묶음별 인원 점검) · ${Object.keys(ctxBase().crews).map(k => `${esc(crewName(ctxBase(), k))} ${shiftOf(k, ctxBase().rot.from, ctxBase().rot)}`).join(' · ')}`
+          + (ctxBase().rot.swap ? ` → <b>${md(ctxBase().rot.swap)}부터 ${ctxBase().rot.cycle}주마다 주 · 야 교대</b>` : '') : '')
         : `역량 묶음 ${D.positions.length}개(가능 인원 / 필요) : ${D.positions.map(p => `${esc(p)} ${ctxBase().qual[p].length}명 / ${(D.needs || {})[p] || c.need}명`).join(' · ')}`);
   }
 
@@ -902,7 +915,7 @@ input:disabled{opacity:.5}
       dates.forEach(s => {
         const rows = all.filter(l => l.date === s && live(l) && l.gid !== og).map(l => ({ name: l.name, days: l.days, kind: typeOf(l.type).kind, cap: typeOf(l.type).cap }));
         rows.push({ name: b.name, days: t.days, kind: t.kind, cap: t.cap });
-        const c = checkDay(rows, ctxBase()); if (c.length) checks[s] = c;
+        const c = checkDay(rows, ctxBase(), s); if (c.length) checks[s] = c;
       });
       if (Object.keys(checks).length && !b.confirm) return { ok: false, needConfirm: true, checks };
       const st = Object.keys(checks).length ? (admin ? '승인' : '검토대기') : '등록', gid = og || 'G' + Date.now();
