@@ -215,6 +215,7 @@ input:disabled{opacity:.5}
 .kpi.btnk:disabled{cursor:default}.kpi.btnk:disabled span::after{content:''}
 .day .nmt.me{font-weight:900;color:var(--brand)!important}
 .day .nmt.pend{outline:1.5px dashed var(--warn);outline-offset:-1px}
+.day .hn.np{color:var(--sub);font-weight:600}
 .day .nmt.more{border-left-color:transparent;background:none;color:var(--sub);font-weight:600;padding-left:2px}
 @media (max-width:519px){#v-cal>.card:first-child{padding:12px 8px}.cal{gap:2px}.day{min-height:64px;padding:4px 2px 3px;border-radius:8px}.day .nmt{font-size:10px;padding:1px 1px 1px 2px;border-left-width:2px;letter-spacing:-.7px;border-radius:3px}.day .hn{font-size:8.5px}}
 </style>
@@ -405,6 +406,9 @@ input:disabled{opacity:.5}
   const needOk = list => list.filter(c => c.lv !== 'info');
   // 12/03 v5: 옛 상태 「승인대기」(Apps Script v4 이전) = 검토대기
   const norm = d => { (d.leaves || []).forEach(l => { if (l.status === '승인대기') l.status = '검토대기'; }); return d; };
+  // 12/15 사용자: 생산 없는 기간(공조기 적격성평가 · 셧다운)은 2명 초과 · 라인 정지 점검 제외 — Apps Script가 cfg.noProd를 주면 그 값을 씀
+  const NOPROD_DEF = [{ from: '2026-12-20', to: '2026-12-27', name: '공조기 적격성평가 — 생산 없음' }];
+  const noProd = d => ((D && D.cfg && D.cfg.noProd) || NOPROD_DEF).find(x => d >= x.from && d <= x.to);
   let CTX = null;
   function ctxBase() {
     if (CTX) return CTX;
@@ -428,6 +432,8 @@ input:disabled{opacity:.5}
   function dayCheck(date, cand, exceptGid) {
     const rows = activeOn(date, exceptGid).map(l => { const t = typeOf(l.type); return { name: l.name, type: l.type, days: l.days, kind: t.kind, cap: l.masked ? true : t.cap }; });
     if (cand) rows.push(cand);
+    const np = noProd(date);
+    if (np) return [{ lv: 'info', code: 'noprod', msg: np.name + ' 기간 — 같은 날 인원 · 라인 정지 점검 안 함' }];
     return checkDay(rows, ctxBase(), date);
   }
   const isHol = d => (D.holidays || []).find(h => h.date === d);
@@ -635,24 +641,40 @@ input:disabled{opacity:.5}
       if (inM) { nDays += rows.reduce((a, r) => a + r.days, 0); if (lv) nWarn++; if (rows.some(r => r.name === who.me)) mine++; }
       const cls = ['day', inM ? '' : 'out', d.getDay() === 6 ? 'sat' : '', d.getDay() === 0 ? 'sun' : '', hol ? 'hol' : '', s === TODAY ? 'today' : '', s === selDay ? 'sel' : '',
         rows.some(r => r.name === who.me) ? 'mine' : '', lv ? 'l-' + lv : ''].filter(Boolean).join(' ');
-      html += `<button type="button" class="${cls}" data-d="${s}"><span class="dn">${d.getDate()}</span>${hol ? `<span class="hn">${esc(hol.name)}</span>` : ''}`
-        + (ppl.length ? `<span class="nms">${ppl.slice(0, ppl.length > 3 ? 2 : 3).map(nm => { const r = rows.find(x => x.name === nm); return `<i class="nmt${r.status === '검토대기' ? ' pend' : ''}${nm === who.me ? ' me' : ''}" style="--c:${colorOf(r)}">${esc(nm)}</i>`; }).join('')}${ppl.length > 3 ? `<i class="nmt more">외 ${ppl.length - 2}</i>` : ''}</span>` : '')
+      html += `<button type="button" class="${cls}" data-d="${s}"><span class="dn">${d.getDate()}</span>${hol ? `<span class="hn">${esc(hol.name)}</span>` : (noProd(s) && inM && d.getDay() > 0 && d.getDay() < 6 ? '<span class="hn np">생산 없음</span>' : '')}`
+        + (ppl.length ? `<span class="nms">${ppl.slice(0, ppl.length > 3 ? 1 : 3).map(nm => { const r = rows.find(x => x.name === nm); return `<i class="nmt${r.status === '검토대기' ? ' pend' : ''}${nm === who.me ? ' me' : ''}" style="--c:${colorOf(r)}">${esc(nm)}</i>`; }).join('')}${ppl.length > 3 ? `<i class="nmt more">외 ${ppl.length - 1}명</i>` : ''}</span>` : '')
         + '</button>';
     });
     $('#calGrid').innerHTML = html;
-    $('#calGrid').querySelectorAll('.day').forEach(b => b.onclick = () => { selDay = b.dataset.d; renderCal(); setTimeout(() => $('#dayCard').scrollIntoView({ behavior: 'smooth', block: 'start' }), 30); });
+    $('#calGrid').querySelectorAll('.day').forEach(b => b.onclick = () => {
+      selDay = b.dataset.d; renderCal();
+      if (new Set(activeOn(selDay).map(r => r.name)).size > 3) showDayList(selDay);   // 12/15: 「외 N명」 칸은 세부 명단 창
+      else setTimeout(() => $('#dayCard').scrollIntoView({ behavior: 'smooth', block: 'start' }), 30);
+    });
     const nPend = groups(l => l.status === '검토대기' && l.date.slice(0, 7) === key).length;
     $('#calSum').innerHTML = `<div class="kpi"><b>${fmtN(nDays)}</b><span>휴가(일)</span></div><div class="kpi ${nPend ? 'w' : ''}"><b>${nPend}</b><span>검토대기</span></div>`
       + `<button type="button" class="kpi btnk ${nWarn ? 'r' : ''}" id="kWarn" ${nWarn ? '' : 'disabled'}><b>${nWarn}</b><span>점검 필요일</span></button><div class="kpi"><b>${mine}</b><span>내 휴가(일)</span></div>`;
     const kw = $('#kWarn'); if (kw) kw.onclick = () => showWarnDays(y, m);
     renderDay();
   }
+  // 12/15 세부 명단 창 — 유형별로 이름 전부
+  function showDayList(s) {
+    const rows = activeOn(s), by = {}, np = noProd(s);
+    rows.forEach(r => { const k = tname(r) + (r.status === '검토대기' ? ' · 검토대기' : ''); (by[k] = by[k] || { c: colorOf(r), n: [] }).n.push(r.name + (r.memo && /오전|오후/.test(r.memo) ? '(' + (r.memo.match(/오전|오후/)[0]) + ')' : '')); });
+    const n = new Set(rows.map(r => r.name)).size;
+    sheet(`<h3>${mdw(s)} 휴가 ${n}명</h3>${np ? `<div class="muted">${esc(np.name)} 기간 — 같은 날 인원 · 라인 정지 점검 안 함</div>` : ''}
+      <div class="plist">${Object.keys(by).map(k => `<div class="pr"><span class="av" style="background:${by[k].c}">${by[k].n.length}</span><div class="mid"><div class="nm"><span class="tg" style="background:${by[k].c}">${esc(k)}</span></div><div class="sub" style="white-space:normal;line-height:1.6">${by[k].n.map(esc).join(', ')}</div></div></div>`).join('')}</div>
+      <div class="row2"><button class="btn ghost" id="dlDetail" type="button">날짜 상세 보기</button><button class="btn" id="dlClose" type="button">닫기</button></div>`, el => {
+      el.querySelector('#dlClose').onclick = closeSheet;
+      el.querySelector('#dlDetail').onclick = () => { closeSheet(); setTimeout(() => $('#dayCard').scrollIntoView({ behavior: 'smooth', block: 'start' }), 30); };
+    });
+  }
   // 점검 필요일 사유 창 — 그달 점검에 걸린 날마다 휴가자 · 사유
   function showWarnDays(y, m) {
     const key = ym(y, m), n = new Date(y, m + 1, 0).getDate(), items = [];
     for (let i = 1; i <= n; i++) {
       const s = key + '-' + pad(i), rows = activeOn(s); if (!rows.length) continue;
-      const c = dayCheck(s); if (!c.length) continue;
+      const c = dayCheck(s); if (!lvOf(c)) continue;   // 12/15: 참고(info)만 있는 날 · 생산 없음 기간은 빼서 「점검 필요일」 숫자와 맞춤
       items.push(`<div class="card" style="padding:12px;gap:8px;box-shadow:none"><div class="lbl">${mdw(s)} · 휴가 ${new Set(rows.map(r => r.name)).size}명 — ${rows.map(r => esc(r.name) + '(' + esc(tname(r)) + (r.status === '검토대기' ? ' · 검토대기' : '') + ')').join(', ')}</div><div class="issues">${issueHtml(c, s)}</div></div>`);
     }
     sheet(`<h3>${m + 1}월 점검 필요일 ${items.length}일</h3>
