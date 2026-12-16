@@ -183,6 +183,10 @@ input:disabled{opacity:.6}
 /* 실적분석 탭(12/16): 대시보드 종합 현황 — 탭 5개 */
 .tabs{grid-template-columns:repeat(5,1fr)}
 .tabs button{font-size:13.5px;padding:0 2px;letter-spacing:-.03em}
+/* 탭 항목 구분(12/16 사용자): 얇은 테두리 — 배경(--soft)보다 한 단계 진한 --line, 고른 탭은 흰 카드 + 같은 테두리 */
+.tabs{gap:5px}
+.tabs button{border:1px solid var(--line);background:color-mix(in srgb,var(--card) 35%,transparent)}
+.tabs button[aria-selected="true"]{border-color:var(--line);background:var(--card)}
 #secAn{width:100%;min-width:0}   /* .wrap의 margin:auto 때문에 내용 폭(표)만큼 넓어지는 것 막음 */
 #anHost{display:block;min-width:0}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--soft);border-radius:12px;padding:4px}
