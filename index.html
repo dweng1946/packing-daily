@@ -180,6 +180,11 @@ input:disabled{opacity:.6}
 #subNote .btn,#secDone .btn{width:100%}
 /* 포장계획 탭(12/01): 금주 · 차주 — 요일 칩 → 라인 카드, 주간 전체 표는 확대 창(두 손가락 · ＋/－) */
 .tabs{grid-template-columns:repeat(4,1fr)}
+/* 실적분석 탭(12/16): 대시보드 종합 현황 — 탭 5개 */
+.tabs{grid-template-columns:repeat(5,1fr)}
+.tabs button{font-size:13.5px;padding:0 2px;letter-spacing:-.03em}
+#secAn{width:100%;min-width:0}   /* .wrap의 margin:auto 때문에 내용 폭(표)만큼 넓어지는 것 막음 */
+#anHost{display:block;min-width:0}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--soft);border-radius:12px;padding:4px}
 .seg button{border:0;border-radius:9px;background:transparent;color:var(--sub);font:inherit;font-weight:800;font-size:15px;min-height:50px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2;gap:1px}
 .seg button small{font-size:11.5px;font-weight:600;font-variant-numeric:tabular-nums}
@@ -292,6 +297,7 @@ dialog.pz{max-width:none}
     <button type="button" role="tab" data-t="stat" aria-selected="false">실적현황</button>
     <button type="button" role="tab" data-t="ph" aria-selected="false">작업일보</button>
     <button type="button" role="tab" data-t="pl" aria-selected="false">포장계획</button>
+    <button type="button" role="tab" data-t="an" aria-selected="false">실적분석</button>
   </nav>
 
   <!-- 실적현황: PIN 없이 누구나(작업자 이름 · 메모는 표시하지 않음) -->
@@ -325,6 +331,11 @@ dialog.pz{max-width:none}
     <p class="help" style="margin:0 2px">숫자 =생산(수량) 단계 목표량(EA). 회색 칸은 세팅 · 청소 등 작업, 파란 칸은 지원 · 시험생산, 빨간 칸은 가동 불가입니다.</p>
   </div>
   <dialog id="plDlg" class="pv pz" aria-labelledby="plTitle"><div class="pvh"><b id="plTitle"></b><button type="button" class="pick" id="plClose">닫기</button></div><div class="pzhint"><div class="zm"><button type="button" class="pick" data-z="-" aria-label="축소">－</button><span id="plZv">100%</span><button type="button" class="pick" data-z="+" aria-label="확대">＋</button><button type="button" class="pick" data-z="fit">한 화면에</button></div><span>두 손가락으로 확대 · 축소<br>가로 화면이 더 넓어요</span></div><div id="plGrid" class="pzb"></div></dialog>
+  <!-- 실적분석(12/16): 포장 계획대비실적 대시보드 「종합 현황」 — data/analysis.html(대시보드 업데이트 때 tools/make_analysis로 만듦), PIN 없이 누구나 -->
+  <div id="secAn" class="wrap" hidden>
+    <div class="plbar" style="margin:0 2px"><span id="anMsg">불러오는 중</span><button type="button" class="pick" id="anSync">새로고침</button></div>
+    <div id="anHost"></div>
+  </div>
   <div class="demo" id="demoNote" hidden>견본 화면입니다 — 제출해도 저장되지 않습니다(시트 연결 전). 작업자 명단도 견본입니다.</div>
   <div id="loadMsg" class="msg" hidden></div>
 
@@ -418,7 +429,7 @@ dialog.pz{max-width:none}
 
   let D = null;                       // { plan, lines, shifts, reasons, progress }
   let who = store.get('pk_who') || null;
-  let tab = location.hash === '#status' ? 'stat' : location.hash === '#photos' ? 'ph' : location.hash === '#plan' ? 'pl' : 'in';
+  let tab = location.hash === '#status' ? 'stat' : location.hash === '#photos' ? 'ph' : location.hash === '#plan' ? 'pl' : location.hash === '#analysis' ? 'an' : 'in';
   const S = { date: '', shift: '', line: '', slots: [], by: {}, sel: new Set(), stages: [], progress: '', reasons: new Set(), photos: [], uid: 0, edit: null, keep: [], last: null };
 
   // ── 데이터 불러오기(팀 PIN이 맞으면 작업자 명단도 받음) — 시트를 매번 새로 읽으므로 시트 수정이 바로 반영됨
@@ -726,15 +737,16 @@ dialog.pz{max-width:none}
   // ── 탭: 실적 입력 / 실적현황(#status 링크로 바로 열림, PIN 없이 누구나)
   function setTab(t) {
     tab = t;
-    try { history.replaceState(null, '', t === 'stat' ? '#status' : t === 'ph' ? '#photos' : t === 'pl' ? '#plan' : location.pathname + location.search); } catch (e) {}
+    try { history.replaceState(null, '', t === 'stat' ? '#status' : t === 'ph' ? '#photos' : t === 'pl' ? '#plan' : t === 'an' ? '#analysis' : location.pathname + location.search); } catch (e) {}
     document.querySelectorAll('.tabs [data-t]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.t === t)));
     $('#secStat').hidden = t !== 'stat';
     $('#secPh').hidden = t !== 'ph';
     $('#secPl').hidden = t !== 'pl';
+    $('#secAn').hidden = t !== 'an';
     $('.top .who').style.visibility = t !== 'in' ? 'hidden' : '';
     if (t !== 'in') {
       ['#secWho', '#form', '#bar', '#secDone', '#loadMsg', '#demoNote'].forEach(s => { $(s).hidden = true; });
-      if (t === 'stat') loadStat(); else if (t === 'ph') loadPh(true); else loadPl();
+      if (t === 'stat') loadStat(); else if (t === 'ph') loadPh(true); else if (t === 'an') loadAn(); else loadPl();
     } else {
       $('#demoNote').hidden = !!CFG.API || !D;
       renderWho();
@@ -1113,6 +1125,19 @@ dialog.pz{max-width:none}
     const c = PL.data && PL.data.crewBy && PL.data.crewBy[x + '|' + s + '|' + l];
     return c ? `<div class="cw">${PICO}<span>${c.workers.map(esc).join(' · ')}${c.note ? ` <i>(${esc(c.note)})</i>` : ''}</span></div>` : '';
   }
+  // ── 실적분석: 대시보드 종합 현황(정적 파일 data/analysis.html, 앱 화면과 글자 모양이 섞이지 않게 shadow DOM)
+  async function loadAn() {
+    const host = $('#anHost'), msg = $('#anMsg');
+    msg.textContent = '불러오는 중';
+    try {
+      const r = await fetch('data/analysis.html?t=' + Date.now(), { cache: 'no-store' });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const root = host.shadowRoot || host.attachShadow({ mode: 'open' });
+      root.innerHTML = await r.text();
+      msg.textContent = '포장 계획대비실적 대시보드 기준';
+    } catch (e) { msg.textContent = '불러오기 실패 — 새로고침을 눌러 주세요'; }
+  }
+  $('#anSync').onclick = loadAn;
   async function loadPl() {
     const from = monOf(today()), to = addDays(from, 13);
     if (!PL.data) $('#plBody').innerHTML = '<p class="empty">불러오는 중…</p>';

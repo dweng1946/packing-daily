@@ -1,0 +1,353 @@
+<style>
+
+
+
+
+
+
+
+
+
+/* 대웅 브라운 현황판 — 학습 원본: 향남원가_종합현황판.html(2026-12-07) */
+:host{--bg:#F7F4F0;--txt:#1C1208;--mut:#6B5D50;--ink2:#3F3326;--line:#E9E1D8;--soft:#FBF8F4;--panel:#fff;
+--brand1:#7B2D00;--brand2:#E85D04;--hi:#DC2626;--lo:#16A34A;--amb:#B45309;--track:rgba(120,90,60,.08);
+--bar-base:#CBBEB0;--bar-pale:#E2D9CF;--bar-mid:#A39484;
+--good:#15803D;--bad:#B91C1C;--good-bg:#ECFDF3;--bad-bg:#FEF1F1;--amb-bg:#FFF6E5}
+*{box-sizing:border-box}
+
+.anb{font-family:'PK','Pretendard',-apple-system,BlinkMacSystemFont,'Malgun Gothic','Segoe UI',sans-serif;background:var(--bg);color:var(--txt);font-size:13px;line-height:1.55;-webkit-font-smoothing:antialiased}
+.page{max-width:1440px;margin:0 auto;padding:0 32px 64px}
+/* 헤더 */
+.header{position:sticky;top:0;z-index:30;margin:0 -32px 20px;padding:12px 32px;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border-top:3px solid var(--brand2);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:16px}
+.header .brand{display:flex;align-items:center;gap:16px;min-width:0}
+.header .logo{display:flex;align-items:center;padding-right:16px;border-right:1px solid var(--line)}
+.header .logo svg{height:22px;width:auto;display:block}
+.header h1{font-size:18px;font-weight:800;letter-spacing:-.02em;margin:0}
+.header .sub{font-size:11.5px;color:var(--mut);margin-top:2px}
+.header .hd-right{text-align:right}
+.header .period{display:inline-block;background:var(--soft);border:1px solid var(--line);color:var(--ink2);font-size:12.5px;font-weight:700;padding:5px 12px;border-radius:20px}
+.header .period::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--lo);margin-right:7px;vertical-align:1px}
+.header .gen-at{font-size:11px;color:var(--mut);margin-top:4px}
+/* 탭 */
+.tg-groups{position:sticky;top:var(--hd,62px);z-index:25;display:flex;flex-wrap:wrap;align-items:center;gap:2px;padding:2px 6px;margin-bottom:18px;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.tg-group{position:relative;display:inline-flex;align-items:center;gap:8px;padding:11px 11px 10px;white-space:nowrap;background:transparent;border:0;color:var(--mut);font:inherit;font-size:13px;font-weight:600;letter-spacing:-.01em;cursor:pointer}
+.tg-group::after{content:"";position:absolute;left:8px;right:8px;bottom:0;height:2px;border-radius:2px 2px 0 0;background:var(--brand2);transform:scaleX(0);transition:transform .2s}
+.tg-group:hover{color:var(--txt)}
+.tg-group.on{color:var(--txt);font-weight:700}
+.tg-group.on::after{transform:scaleX(1)}
+.tg-cnt{display:inline-block;min-width:22px;padding:0 6px;border-radius:999px;background:var(--track);color:var(--mut);font-size:10.5px;font-weight:600;line-height:17px;text-align:center;font-variant-numeric:tabular-nums}
+.tg-cnt.bad{background:#FDE2E1;color:var(--bad)}
+.tg-group.on .tg-cnt{background:var(--brand2);color:#fff}
+.tg-sep{width:1px;height:20px;background:var(--line);margin:0 6px}
+.pane{display:none}.pane.on{display:block}
+/* KPI */
+.goal-strip,.kpi-grid{display:grid;gap:0;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:14px}
+.goal-strip{grid-template-columns:repeat(3,1fr)}
+.kpi-grid{grid-template-columns:repeat(5,1fr)}
+.gs-cell,.kpi-card{position:relative;padding:16px 20px 18px;box-shadow:inset -1px 0 0 var(--line);min-width:0}
+.gs-cell:last-child,.kpi-card:last-child{box-shadow:none}
+.kpi-label{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:var(--mut);margin-bottom:8px}
+.kpi-label::before{content:"";width:7px;height:7px;border-radius:50%;background:#B9AC9F;flex:0 0 7px}
+.hi .kpi-label::before{background:var(--hi)}.lo .kpi-label::before{background:var(--lo)}.mid .kpi-label::before{background:var(--brand2)}
+.kpi-value{font-size:28px;font-weight:800;letter-spacing:-.03em;line-height:1.1;font-feature-settings:"tnum"}
+.goal-strip .kpi-value{font-size:34px}
+.kpi-value.bad{color:var(--bad)}.kpi-value.good{color:var(--good)}.kpi-value.amb{color:var(--amb)}
+.kpi-sub{font-size:13px;font-weight:600;color:var(--mut);margin-left:3px}
+.kpi-delta{font-size:11.5px;margin-top:8px;color:var(--mut);font-feature-settings:"tnum";padding-right:84px}
+.goal-strip .kpi-delta{padding-right:0}
+.kpi-delta b{color:var(--txt)}
+.kmb{position:absolute;right:14px;bottom:14px;width:78px;height:46px;display:flex;gap:3px;align-items:flex-end}
+.kmb span{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.kmb i{display:block;width:100%;border-radius:3px 3px 0 0;min-height:3px}
+.kmb em{font-style:normal;font-size:9px;color:var(--mut);line-height:1.3}
+/* 한 줄 메시지 */
+.msg{font-size:13px;padding:12px 16px;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--brand2);border-radius:10px;margin-bottom:14px;line-height:1.7}
+/* 카드 */
+.chart-card,.og{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:14px;transition:box-shadow .35s ease}
+.chart-card:hover,.og:hover{box-shadow:0 10px 28px rgba(61,42,26,.08)}
+.tbl-head,.og-hd{display:flex;align-items:baseline;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.tbl-title{font-size:15px;font-weight:800;letter-spacing:-.01em}
+.tbl-title .tt-meta,.og-hd .small{font-size:12px;font-weight:500;color:var(--mut);margin-left:8px}
+.og-no{font-size:15px;font-weight:800;padding-left:10px;border-left:4px solid var(--brand2)}
+.og-top{display:grid;grid-template-columns:220px minmax(0,1fr);gap:24px;align-items:center}
+.og-d{display:flex;flex-direction:column;align-items:center;gap:6px}
+.og-d svg{width:150px;height:150px}
+.og-dl{text-align:center;font-size:12px;line-height:1.5}
+.og-dl span{display:block;color:var(--mut);font-size:11.5px}
+.og-t{font-size:12.5px;font-weight:800;color:var(--ink2);margin-bottom:6px}
+.og-t small{font-weight:400;color:var(--mut);margin-left:8px}
+.og-st{display:grid;gap:7px}
+.og-r{display:grid;grid-template-columns:96px minmax(0,1fr) 74px 74px 62px 74px;gap:8px;align-items:center;font-size:12px}
+.og-r.h{font-size:11px;color:var(--mut);font-weight:700}
+.og-y{font-weight:700;color:var(--ink2)}
+.og-bar{position:relative;display:flex;height:24px;border-radius:5px;overflow:hidden;gap:2px;background:#F4EFE9}
+.og-sg{display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;min-width:0;overflow:hidden;white-space:nowrap;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -2px 0 rgba(0,0,0,.06)}
+.og-bar{overflow:visible}
+.og-mk{position:absolute;top:-5px;bottom:-5px;width:3px;background:#DC2626;border-radius:2px;box-shadow:0 0 0 1.5px #fff;z-index:2}
+.og-mk::before{content:"";position:absolute;top:-5px;left:50%;transform:translateX(-50%);border:5px solid transparent;border-top-color:#DC2626;border-bottom:0}
+.og-n{text-align:right;font-variant-numeric:tabular-nums}
+.og-n.b{font-weight:800}
+.og-leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:11.5px;color:var(--ink2);margin-bottom:8px}
+.og-leg span{display:inline-flex;align-items:center;gap:5px}
+.og-leg i{width:10px;height:10px;border-radius:2px;display:inline-block}
+.og-leg i.mk{width:3px;height:14px;background:#DC2626;border-radius:2px}
+.og-leg .mk-t{color:#B91C1C;font-weight:700}
+/* 원인 분해 트리 */
+.dtree{display:grid;grid-template-columns:200px 1fr;gap:16px;align-items:stretch;margin:6px 0 4px}
+.dtr-root{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--track);display:flex;flex-direction:column;justify-content:center;gap:4px}
+.dtr-v{font-size:30px;font-weight:800;letter-spacing:-.02em}
+.dtr-v.bad{color:var(--bad)}.dtr-v.good{color:var(--good)}
+.dtr-br{display:flex;flex-direction:column;gap:12px;border-left:2px solid var(--line);padding-left:16px}
+.dtr-b{border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.dtr-b.alt{background:#FBF9F7;border-style:dashed}
+.dtr-b.gd{background:#F6FBF8;border-color:#D3EBDD}
+.dtr-bh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin-bottom:10px;font-size:13.5px}
+.dtr-bh>span:not(.small){font-weight:800}
+.dtr-lv{display:flex;flex-wrap:wrap;gap:8px}
+.dtl{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:122px;padding:8px 12px;border:1px solid var(--line);border-left-width:4px;border-radius:9px;background:var(--panel);font:inherit;color:inherit;cursor:pointer;text-align:left}
+.dtl:hover{background:#FFF1E6}
+.dtl.bad{border-left-color:#D92D20}.dtl.good{border-left-color:#12B76A}.dtl.amb{border-left-color:#F79009}.dtl.na{border-left-color:#B9AC9F}
+.dtl-n{font-size:12.5px;font-weight:700}
+.dtl-v{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
+.dtl.bad .dtl-v{color:var(--bad)}.dtl.good .dtl-v{color:var(--good)}.dtl.amb .dtl-v{color:var(--amb)}
+.dtl-s{font-size:11px;color:var(--mut)}
+/* 표 */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table.dt{width:100%;border-collapse:collapse;font-size:12px;font-feature-settings:"tnum"}
+table.dt thead th{background:var(--soft);color:var(--ink2);padding:8px 9px;text-align:center;font-weight:700;font-size:11.5px;white-space:nowrap;border-bottom:1px solid var(--line);position:sticky;top:0}
+table.dt td{padding:8px 9px;border-bottom:1px solid #F1ECE6;vertical-align:middle}
+table.dt tbody tr:last-child td{border-bottom:0}
+table.dt td.num{text-align:right;white-space:nowrap}
+table.dt td.c{text-align:center}
+table.dt tbody tr:hover td{background:#FFF8F1}
+table.dt tr.total-row td{background:var(--soft);font-weight:700;border-top:1px solid var(--line)}
+table.dt tr.xrow>td{background:var(--soft);font-size:11.5px;color:var(--ink2);line-height:1.65;white-space:normal}
+table.dt tr.row{cursor:pointer}
+table.dt tr.open td{background:#FFF3E8}
+table.dt tr.open td:first-child{box-shadow:inset 3px 0 0 var(--brand2)}
+.bad{color:var(--bad);font-weight:600}.good{color:var(--good);font-weight:600}.amb{color:var(--amb);font-weight:600}
+.st{display:inline-block;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:700;white-space:nowrap;border:1px solid}
+.st-doing,.st-ok{background:#F0F7F3;color:#047857;border-color:#C6E2D5}
+.st-done{background:#EFF4FF;color:#1D4ED8;border-color:#BFD3FF}
+.st-hold,.st-near{background:#FFF4EA;color:#C2410C;border-color:#FBD3AE}
+.st-na{background:#F6F3EF;color:#6B5D50;border-color:#E1D7CC}
+.st-new,.st-bad{background:#FEF1F1;color:#B91C1C;border-color:#F6C6C6}
+.tag{display:inline-block;padding:1px 7px;border-radius:999px;font-size:10.5px;font-weight:700;background:var(--track);color:var(--ink2);margin:1px 3px 1px 0;white-space:nowrap}
+/* 진행 막대(표 안) */
+.pb{display:grid;grid-template-columns:minmax(60px,1fr) 52px;gap:6px;align-items:center}
+.pb-tr{position:relative;height:10px;background:#F4EFE9;border-radius:3px;overflow:visible}
+.pb-b{display:block;height:100%;border-radius:3px;max-width:100%}
+.pb-mk{position:absolute;top:-5px;bottom:-5px;width:3px;margin-left:-1px;background:#DC2626;border-radius:2px;box-shadow:0 0 0 1.5px #fff;z-index:2}
+.pb-mk::before{content:"";position:absolute;top:-5px;left:50%;transform:translateX(-50%);border:5px solid transparent;border-top-color:#DC2626;border-bottom:0}
+.pb b{text-align:right;font-variant-numeric:tabular-nums}
+/* 히트맵(라인 × 일자) */
+.hm{border-collapse:separate;border-spacing:3px;width:100%;font-size:11.5px;font-feature-settings:"tnum"}
+.hm th{font-size:11px;color:var(--ink2);font-weight:700;padding:4px 2px;text-align:center;white-space:nowrap}
+.hm th.ln{text-align:left;padding-left:6px;min-width:96px}
+.hm td{height:46px;border-radius:7px;text-align:center;vertical-align:middle;padding:3px 2px;line-height:1.25;cursor:default}
+.hm td b{display:block;font-size:13px;font-weight:800}
+.hm td small{display:block;font-size:10px;opacity:.85}
+.hm td.z{background:#F6F3EF;color:#B9AC9F}
+.hm .c-ok{background:#DDF3E6;color:#05603A}.hm .c-near{background:#FFF0D6;color:#93370D}.hm .c-bad{background:#FDE2E1;color:#9F1C1C}.hm .c-stop{background:#C9372C;color:#fff}
+.hm .c-off{background:#F1ECE6;color:#6B5D50}.hm .c-miss{background:#fff;color:#B42318;border:1px dashed #F04438}.hm .c-fut{background:#fff;color:#A39484;border:1px dashed var(--line)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:11.5px;color:var(--ink2);margin:4px 0 10px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+/* 가로 막대 목록 */
+.yg-r{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) 150px;gap:10px;align-items:center;font-size:12px;padding:4px 0}
+.yg-r b{text-align:right;font-variant-numeric:tabular-nums}
+.yg-tr{height:14px;background:#F4EFE9;border-radius:3px;overflow:hidden}
+.yg-b{display:block;height:100%;border-radius:3px}
+.dm-g{margin:6px 0 14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#FDFBF8}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+/* 필터 칩 */
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:5px 12px;font:inherit;font-size:12px;font-weight:600;color:var(--ink2);cursor:pointer}
+.chip.on{background:var(--brand2);border-color:var(--brand2);color:#fff}
+.chip .n{margin-left:5px;font-weight:800}
+.small{font-size:11px;color:#8A7B6D}
+.note{font-size:11px;color:#8A7B6D;margin:10px 0 0;padding:0;list-style:none;line-height:1.6}
+.note li::before{content:"※ "}
+details.basis-dd{margin-top:10px;font-size:12px}
+details.basis-dd summary{cursor:pointer;color:var(--mut);font-weight:600}
+.footer{margin-top:24px;font-size:11px;color:var(--mut);text-align:center}
+@media(max-width:1100px){.kpi-grid{grid-template-columns:repeat(2,1fr)}.goal-strip{grid-template-columns:1fr}.og-top,.dtree,.two{grid-template-columns:1fr}.dtr-br{border-left:0;padding-left:0}.header .sub{display:none}.tg-groups{position:static}.gs-cell,.kpi-card{box-shadow:inset 0 -1px 0 var(--line)}}
+@media print{.header,.tg-groups{position:static}.pane{display:block!important;break-before:page}.chips{display:none}.anb{background:#fff}}
+/* 히트맵 일자 구분선(12/07 사용자) · 주/야 구분 */
+.hm th.dsep,.hm td.dsep{width:9px;min-width:9px;padding:0;background:linear-gradient(#B9AC9F,#B9AC9F) center/2px 100% no-repeat;border-radius:0}
+.hm th.dh{border-bottom:2px solid var(--line)}
+.hm th.sh{font-size:10.5px;color:var(--mut);font-weight:600}
+.hm td.ns{outline:1px dashed rgba(63,51,38,.10);outline-offset:-1px}
+/* 일자별 주 · 야 가로 막대 */
+.yg-r.lr{grid-template-columns:minmax(0,170px) minmax(0,1fr) 250px;padding:5px 0;border-bottom:1px dashed #EFE8E0}
+.yg-r.lr:last-child{border-bottom:0}
+.dayblk[hidden]{display:none}
+/* ── 카드형 탭(.tg-groups.x, 사용자 12/07) — 아이콘 · 탭 이름 · 핵심 숫자 한 줄 · 미니 진행 막대, 선택 탭 브라운 채움 ── */
+.tg-groups.x{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) 2px repeat(3,minmax(0,1fr));gap:6px;padding:6px;border-radius:16px;background:rgba(255,255,255,.94);backdrop-filter:blur(6px);box-shadow:0 6px 18px rgba(63,51,38,.08)}
+.tg-groups.x .tg-sep{width:2px;height:auto;align-self:stretch;margin:8px 0;background:var(--line)}
+.tg-groups.x .tg-group{display:flex;align-items:center;gap:10px;min-width:0;padding:10px 12px;border-radius:11px;border:1px solid transparent;background:var(--soft);color:var(--txt);text-align:left;transition:background .15s,border-color .15s,box-shadow .15s,transform .15s}
+.tg-groups.x .tg-group::after{display:none}
+.tg-groups.x .tg-group:hover{background:#FFF3EA;border-color:#F6C9A8;transform:translateY(-1px)}
+.tg-ic{flex:0 0 34px;height:34px;display:grid;place-items:center;border-radius:10px;background:#fff;border:1px solid var(--line);color:var(--brand2)}
+.tg-ic svg{width:18px;height:18px}
+.tg-tx{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.tg-l{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tg-s{font-size:11px;font-weight:600;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.tg-s b{color:var(--txt);font-weight:800}
+.tg-s b.bad{color:var(--bad)}.tg-s b.amb{color:#B45309}.tg-s b.good{color:#15803D}
+.tg-mini{display:block;height:4px;margin-top:3px;border-radius:3px;background:var(--track);overflow:hidden}
+.tg-mini i{display:block;height:100%;border-radius:3px;background:var(--brand2)}
+.tg-groups.x .tg-group.on{background:linear-gradient(135deg,#7B2D00 0%,#A8430C 100%);border-color:#7B2D00;color:#fff;box-shadow:0 6px 16px rgba(123,45,0,.28);transform:none}
+.tg-groups.x .tg-group.on .tg-ic{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.28);color:#fff}
+.tg-groups.x .tg-group.on .tg-s,.tg-groups.x .tg-group.on .tg-s b{color:#FFE2CC}
+.tg-groups.x .tg-group.on .tg-s b.bad{color:#FFC9C4}
+.tg-groups.x .tg-group.on .tg-mini{background:rgba(255,255,255,.25)}
+.tg-groups.x .tg-group.on .tg-mini i{background:#FFB27A}
+.tg-groups.x .tg-group.on .tg-cnt.bad{background:#fff;color:var(--bad)}
+@media(max-width:1300px){.tg-groups.x{grid-template-columns:repeat(4,minmax(0,1fr))}.tg-groups.x .tg-sep{display:none}}
+@media(max-width:700px){.tg-groups.x{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* 탭 8개(12/08) — 한 줄에 맞게 조금 촘촘히 */
+.tg-groups.x .tg-group{gap:8px;padding:9px 10px}
+.tg-groups.x .tg-ic{flex-basis:30px;height:30px;border-radius:9px}
+.tg-groups.x .tg-ic svg{width:16px;height:16px}
+.tg-groups.x .tg-l{font-size:13.5px}
+
+.dtl.wide{max-width:330px;min-width:200px}.dtl.wide .dtl-n{white-space:normal;line-height:1.3}.dtl-m{display:block;margin-top:3px;font-size:11px;line-height:1.4;color:var(--ink2);white-space:normal;font-weight:500}:host{--color-border-line:var(--line);--cds-gap-lg:18px;--cds-font-size-body:13px;--color-bg-subtle:var(--soft);--color-fg:var(--txt);--color-fg-muted:var(--mut)}
+.anb{background:transparent;font-size:13px}
+.an-hd{display:flex;flex-direction:column;gap:2px;margin:0 0 10px}
+.an-hd b{font-size:16px;font-weight:800;letter-spacing:-.02em}
+.an-hd span{font-size:12px;color:var(--mut)}
+.dtl{cursor:default}
+.chart-card:hover,.og:hover{box-shadow:none}
+table.dt tbody tr:hover td{background:transparent}
+/* 앱 화면 폭은 최대 560px — PC에서 열어도 휴대폰 배치(미디어 조건 없이) */
+.goal-strip{grid-template-columns:1fr}.kpi-grid{grid-template-columns:repeat(2,1fr)}.og-top,.dtree{grid-template-columns:1fr}.dtr-br{border-left:0;padding-left:0}
+.gs-cell,.kpi-card{box-shadow:inset 0 -1px 0 var(--line)}
+.kpi-card:nth-child(odd){box-shadow:inset -1px -1px 0 var(--line)}
+ .gs-cell,.kpi-card{padding:12px 14px 14px}
+ .goal-strip .kpi-value{font-size:28px}
+ .kpi-card .kpi-value{font-size:22px}
+ .kpi-card .kpi-delta{padding-right:0;font-size:11.5px}
+ .kmb{position:static;width:100%;height:34px;margin-top:8px}
+ .chart-card,.og{padding:14px 12px;border-radius:12px}
+ .tbl-title{font-size:14px}
+ .tbl-title .tt-meta,.tt-meta,.og-hd .small{display:block;margin:4px 0 0;font-size:11.5px}
+ .og-d svg{width:120px;height:120px}
+ .og-r{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:3px;column-gap:6px;padding-bottom:7px;border-bottom:1px dashed var(--line)}
+ .og-r>.og-y{grid-column:1/-1;font-weight:700}
+ .og-r>.og-bar{grid-column:1/-1}
+ .og-r.h>span:nth-child(2){display:none}
+ .og-r.h>span:first-child{grid-column:1/-1}
+ .og-r .og-n{text-align:right}
+ .og-leg{flex-wrap:wrap;gap:6px 10px}
+ .dtr-b{padding:10px}
+ .dtl,.dtl.wide{min-width:0;max-width:none;flex:1 1 100%}
+ table.dt{font-size:11.5px}
+ table.dt.mob thead{display:none}
+ .tbl-wrap:has(table.mob){border:0;overflow:visible}
+ table.dt.mob,table.dt.mob tbody{display:block}
+ table.dt.mob tr{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px 6px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;background:var(--panel)}
+ table.dt.mob td{display:block;padding:0;border:0;text-align:left!important;white-space:normal}
+ table.dt.mob td::before{content:attr(data-l);display:block;font-size:10.5px;font-weight:600;color:var(--mut);margin-bottom:1px}
+ table.dt.mob td:nth-child(1){grid-column:1/5;font-size:14px}
+ table.dt.mob td:nth-child(2){grid-column:5;text-align:right!important}
+ table.dt.mob td:nth-child(3){grid-column:span 2}
+ table.dt.mob td:nth-child(1)::before,table.dt.mob td:nth-child(2)::before{display:none}
+ table.dt.mob td:last-child{grid-column:1/-1;border-top:1px dashed var(--line);padding-top:6px;line-height:1.5}
+ table.dt.mob td .pb{gap:4px}
+</style><div class="anb"><div class="an-hd"><b>12월 3주 계획 대비 실적</b><span>12/14(월) ~ 12/19(토) · 12/15(화) 주 · 야 일보까지 반영</span><span>대시보드 종합 현황 · 작성 2026-12-16</span></div><section class="pane on" id="t1">
+<div class="goal-strip">
+<div class="gs-cell hi"><div class="kpi-label">주간 진행률(최초계획 대비 누계)</div>
+<div class="kpi-value bad">38.2%</div><div class="kpi-delta">실적 <b>141,469</b> / 최초계획 370,138 EA · 남은 <b class="bad">228,669</b> EA</div></div>
+<div class="gs-cell mid"><div class="kpi-label">보고 Shift 달성률(갱신계획 기준)</div>
+<div class="kpi-value amb">91.7%</div><div class="kpi-delta">18 Shift · 실적 <b>137,055</b> / 계획 149,531 EA · 부족 <b class="bad">12,476</b> EA</div></div>
+<div class="gs-cell hi"><div class="kpi-label">지연 · 중단 Shift</div>
+<div class="kpi-value bad">5<span class="kpi-sub">/ 18 Shift</span></div><div class="kpi-delta">달성 <b class="good">10</b> · 근접 <b class="amb">3</b> · 일보 없음 <b>0</b>(없음)</div></div></div>
+<div class="kpi-grid">
+<div class="kpi-card hi"><div class="kpi-label">카운터 #1</div>
+<div class="kpi-value bad">59.8%</div>
+<div class="kpi-delta">갱신 달성 · 19,560 / 32,700<br>최초 진행 <b>26.7%</b> · 지연 <b class="bad">2</b>/4</div>
+<div class="kmb"><span title="12/14(월) 11,290 EA"><i style="height:100%;background:#CBBEB0"></i><em>월</em></span><span title="12/15(화) 8,270 EA"><i style="height:73%;background:#CBBEB0"></i><em>화</em></span><span title="12/16(수) 0 EA"><i style="height:4%;background:#CBBEB0"></i><em>수</em></span><span title="12/17(목) 0 EA"><i style="height:4%;background:#CBBEB0"></i><em>목</em></span><span title="12/18(금) 0 EA"><i style="height:4%;background:#E85D04"></i><em>금</em></span></div></div>
+<div class="kpi-card lo"><div class="kpi-label">카운터 #2</div>
+<div class="kpi-value good">100.4%</div>
+<div class="kpi-delta">갱신 달성 · 49,782 / 49,600<br>최초 진행 <b>54.5%</b> · 지연 <b class="bad">1</b>/4</div>
+<div class="kmb"><span title="12/14(월) 35,860 EA"><i style="height:100%;background:#CBBEB0"></i><em>월</em></span><span title="12/15(화) 13,922 EA"><i style="height:39%;background:#CBBEB0"></i><em>화</em></span><span title="12/16(수) 0 EA"><i style="height:4%;background:#CBBEB0"></i><em>수</em></span><span title="12/17(목) 0 EA"><i style="height:4%;background:#CBBEB0"></i><em>목</em></span><span title="12/18(금) 0 EA"><i style="height:4%;background:#E85D04"></i><em>금</em></span></div></div>
+<div class="kpi-card hi"><div class="kpi-label">카운터 #3</div>
+<div class="kpi-value bad">87.8%</div>
+<div class="kpi-delta">갱신 달성 · 15,797 / 18,000<br>최초 진행 <b>44.3%</b> · 지연 <b class="bad">1</b>/3</div>
+<div class="kmb"><span title="12/14(월) 7,845 EA"><i style="height:99%;background:#CBBEB0"></i><em>월</em></span><span title="12/15(화) 7,952 EA"><i style="height:100%;background:#CBBEB0"></i><em>화</em></span><span title="12/16(수) 0 EA"><i style="height:4%;background:#CBBEB0"></i><em>수</em></span><span title="12/17(목) 0 EA"><i style="height:4%;background:#CBBEB0"></i><em>목</em></span><span title="12/18(금) 0 EA"><i style="height:4%;background:#E85D04"></i><em>금</em></span></div></div>
+<div class="kpi-card lo"><div class="kpi-label">신형 블리스터</div>
+<div class="kpi-value good">117.5%</div>
+<div class="kpi-delta">갱신 달성 · 20,243 / 17,231<br>최초 진행 <b>23.2%</b> · 지연 <b class="">0</b>/3</div>
+<div class="kmb"><span title="12/14(월) 10,622 EA"><i style="height:100%;background:#CBBEB0"></i><em>월</em></span><span title="12/15(화) 9,621 EA"><i style="height:91%;background:#CBBEB0"></i><em>화</em></span><span title="12/16(수) 0 EA"><i style="height:4%;background:#CBBEB0"></i><em>수</em></span><span title="12/17(목) 0 EA"><i style="height:4%;background:#CBBEB0"></i><em>목</em></span><span title="12/18(금) 0 EA"><i style="height:4%;background:#E85D04"></i><em>금</em></span></div></div>
+<div class="kpi-card mid"><div class="kpi-label">구형 블리스터</div>
+<div class="kpi-value amb">99.0%</div>
+<div class="kpi-delta">갱신 달성 · 31,673 / 32,000<br>최초 진행 <b>44.0%</b> · 지연 <b class="bad">1</b>/4</div>
+<div class="kmb"><span title="12/14(월) 17,795 EA"><i style="height:100%;background:#CBBEB0"></i><em>월</em></span><span title="12/15(화) 13,878 EA"><i style="height:78%;background:#CBBEB0"></i><em>화</em></span><span title="12/16(수) 0 EA"><i style="height:4%;background:#CBBEB0"></i><em>수</em></span><span title="12/17(목) 0 EA"><i style="height:4%;background:#CBBEB0"></i><em>목</em></span><span title="12/18(금) 0 EA"><i style="height:4%;background:#E85D04"></i><em>금</em></span></div></div>
+</div>
+
+<div class="og"><div class="og-hd"><span class="og-no">누계 실적 — 최초계획 대비</span><span class="small">막대 = 최초계획 대비 누적 실적(막대 안 = 실적 EA) / 빨간 목표선 = 보고 Shift까지 최초계획(있어야 할 진도) / 막대 색 = 목표선 대비 진도(초록 초과 · 주황 90% 이상 · 빨강 90% 미만) / 오른쪽 = 갱신계획 기준 달성률</span></div>
+<div class="og-top"><div class="og-d"><svg viewBox="0 0 120 120" role="img" aria-label="보고 Shift 달성률 91.7%">
+<circle cx="60" cy="60" r="46" fill="none" stroke="#EFE8E0" stroke-width="16"/>
+<circle cx="60" cy="60" r="46" fill="none" stroke="#E85D04" stroke-width="16" stroke-linecap="round" stroke-dasharray="264.9 289.0" transform="rotate(-90 60 60)"/>
+<text x="60" y="58" text-anchor="middle" style="font-size:20px;font-weight:800;fill:#1C1208">91.7%</text>
+<text x="60" y="76" text-anchor="middle" style="font-size:10px;font-weight:700;fill:#6B5D50">목표 100%</text></svg>
+<div class="og-dl"><b>보고 Shift 달성률</b><span>18 Shift · 지연 5 · 일보 없음 0</span></div></div>
+<div><div class="og-leg"><span><i style="background:linear-gradient(90deg,#6DB89C,#3A8C6E)"></i>목표 초과</span><span><i style="background:linear-gradient(90deg,#EDBE6E,#D2913A)"></i>목표 90% 이상</span><span><i style="background:linear-gradient(90deg,#DE8573,#B9503D)"></i>목표 90% 미만</span><span><i style="background:#F4EFE9;border:1px solid #E9E1D8"></i>남은 최초계획</span><span><i class="mk"></i><span class="mk-t">목표선</span> 보고 Shift까지 최초계획</span></div>
+<div class="og-st"><div class="og-r h"><span>라인</span><span>진행</span><span class="og-n">최초계획</span><span class="og-n">실적</span><span class="og-n">진행률</span><span class="og-n">갱신 달성</span></div>
+<div class="og-r"><span class="og-y">카운터 #1</span><span class="og-bar"><span class="og-sg" style="width:26.7%;background:linear-gradient(90deg,#DE8573,#B9503D);justify-content:flex-start;padding-left:10px" title="목표선 대비 41.0%">19,560</span><span class="og-mk" style="left:calc(65.0% - 1px)" title="보고 Shift까지 최초계획 65.0%"></span></span>
+<span class="og-n">73,333</span><span class="og-n">19,560</span><span class="og-n b">26.7%</span><span class="og-n b" style="color:#B91C1C">59.8%</span></div>
+<div class="og-r"><span class="og-y">카운터 #2</span><span class="og-bar"><span class="og-sg" style="width:54.5%;background:linear-gradient(90deg,#EDBE6E,#D2913A);justify-content:flex-start;padding-left:10px" title="목표선 대비 92.6%">49,782 · 목표 대비 93%</span><span class="og-mk" style="left:calc(58.9% - 1px)" title="보고 Shift까지 최초계획 58.9%"></span></span>
+<span class="og-n">91,260</span><span class="og-n">49,782</span><span class="og-n b">54.5%</span><span class="og-n b" style="color:#15803D">100.4%</span></div>
+<div class="og-r"><span class="og-y">카운터 #3</span><span class="og-bar"><span class="og-sg" style="width:44.3%;background:linear-gradient(90deg,#6DB89C,#3A8C6E);justify-content:flex-start;padding-left:10px" title="목표선 대비 110.8%">19,941 · 목표 대비 111%</span><span class="og-mk" style="left:calc(40.0% - 1px)" title="보고 Shift까지 최초계획 40.0%"></span></span>
+<span class="og-n">45,000</span><span class="og-n">19,941</span><span class="og-n b">44.3%</span><span class="og-n b" style="color:#B91C1C">87.8%</span></div>
+<div class="og-r"><span class="og-y">신형 블리스터</span><span class="og-bar"><span class="og-sg" style="width:23.2%;background:linear-gradient(90deg,#6DB89C,#3A8C6E);justify-content:flex-start;padding-left:10px" title="목표선 대비 119.0%">20,513</span><span class="og-mk" style="left:calc(19.5% - 1px)" title="보고 Shift까지 최초계획 19.5%"></span></span>
+<span class="og-n">88,545</span><span class="og-n">20,513</span><span class="og-n b">23.2%</span><span class="og-n b" style="color:#15803D">117.5%</span></div>
+<div class="og-r"><span class="og-y">구형 블리스터</span><span class="og-bar"><span class="og-sg" style="width:44.0%;background:linear-gradient(90deg,#6DB89C,#3A8C6E);justify-content:flex-start;padding-left:10px" title="목표선 대비 132.0%">31,673 · 목표 대비 132%</span><span class="og-mk" style="left:calc(33.3% - 1px)" title="보고 Shift까지 최초계획 33.3%"></span></span>
+<span class="og-n">72,000</span><span class="og-n">31,673</span><span class="og-n b">44.0%</span><span class="og-n b" style="color:#B45309">99.0%</span></div>
+<div class="og-r" style="border-top:1px solid var(--line);padding-top:6px"><span class="og-y">합계</span><span class="og-bar"><span class="og-sg" style="width:38.2%;background:linear-gradient(90deg,#DE8573,#B9503D);justify-content:flex-start;padding-left:10px" title="목표선 대비 88.0%">141,469 · 목표 대비 88%</span><span class="og-mk" style="left:calc(43.4% - 1px)" title="보고 Shift까지 최초계획 43.4%"></span></span>
+<span class="og-n">370,138</span><span class="og-n">141,469</span><span class="og-n b">38.2%</span><span class="og-n b" style="color:#B45309">91.7%</span></div></div></div></div></div>
+<div class="chart-card"><div class="tbl-head"><div class="tbl-title">부족한 곳과 잘된 곳: 갱신계획 대비 12,476 EA 부족, 카운터 #1이 가장 크고 원인은 설비이 1위
+<span class="tt-meta">보고 18 Shift</span></div></div>
+<div class="dtree"><div class="dtr-root"><div class="kpi-label">갱신계획 대비</div><div class="dtr-v bad">−12,476</div>
+<div class="small">EA · 달성률 91.7%<br>149,531 → 137,055</div></div><div class="dtr-br">
+<div class="dtr-b"><div class="dtr-bh"><b>어떤 품목이 부족했나 — 상위 3품목(갱신계획 − 실적)</b><span class="bad">−15,188 EA</span><span class="small">보고 Shift 기준 · 부족 품목 전체 −17,348 + 넘친 품목 +4,872 = 순부족 −12,476 · 라인별은 위 KPI 띠</span></div><div class="dtr-lv">
+<button type="button" class="dtl bad wide"><span class="dtl-n">올메텍정 20mg 30T</span><span class="dtl-v">−11,350</span><span class="dtl-s">카운터 #1 · 달성 13% · 지연 1/1 Shift · 주원인 설비</span></button>
+<button type="button" class="dtl bad wide"><span class="dtl-n">클로아트정 300T</span><span class="dtl-v">−2,048</span><span class="dtl-s">카운터 #3 · 달성 80% · 지연 1/2 Shift · 주원인 설비</span></button>
+<button type="button" class="dtl amb wide"><span class="dtl-n">복합우루사 연질캡슐 80CP(NEW)</span><span class="dtl-v">−1,790</span><span class="dtl-s">카운터 #1 · 달성 91% · 지연 1/3 Shift · 주원인 미기재</span></button>
+</div></div>
+<div class="dtr-b"><div class="dtr-bh"><b>왜 부족했나 — 지연 · 중단 Shift 손실(원인별)</b><span class="bad">−23,470 EA</span><span class="small">5 Shift · 일보 메모 · 사진 판독으로 주원인 1개 판정 · 계획보다 더 만든 Shift +11,788 EA가 상쇄해 순부족 12,476</span></div><div class="dtr-lv">
+<button type="button" class="dtl bad"><span class="dtl-n">E 설비</span><span class="dtl-v">−15,652</span><span class="dtl-s">3 Shift · 67%</span></button>
+<button type="button" class="dtl na"><span class="dtl-n">X 미기재</span><span class="dtl-v">−7,818</span><span class="dtl-s">2 Shift · 33%</span></button>
+</div></div>
+<div class="dtr-b gd"><div class="dtr-bh"><b>잘된 곳</b><span class="good">달성 10 · 근접 3 Shift</span><span class="small">계획 이상 생산 · 포장완료</span></div><div class="dtr-lv">
+<button type="button" class="dtl good"><span class="dtl-n">최고 라인 신형 블리스터</span><span class="dtl-v">117.5%</span><span class="dtl-s">지연 0/3 Shift</span></button>
+<button type="button" class="dtl good"><span class="dtl-n">포장완료 로트</span><span class="dtl-v">12 / 47</span><span class="dtl-s">진행 20 · 미반영 15</span></button>
+<button type="button" class="dtl good"><span class="dtl-n">카운터 #1 12/14(월) 야</span><span class="dtl-v">188%</span><span class="dtl-s">6,970 / 3,700 · 복합우루사 연질캡슐 8</span></button>
+<button type="button" class="dtl good"><span class="dtl-n">신형 12/14(월) 야</span><span class="dtl-v">188%</span><span class="dtl-s">5,231 / 2,777 · 글리아타민정 90T</span></button>
+<button type="button" class="dtl good"><span class="dtl-n">카운터 #3 12/15(화) 야</span><span class="dtl-v">121%</span><span class="dtl-s">6,052 / 5,000 · 클로아트정 300T</span></button>
+</div></div></div></div></div>
+<div class="chart-card"><div class="tbl-head"><div class="tbl-title">라인별 판단과 다음 조치<span class="tt-meta">토요일 특근 · 이월 판단 / 남은 수량 = 갱신계획 남은 칸 / 미반영 = 최초계획 로트 중 갱신계획에 없는 물량</span></div></div>
+<div class="tbl-wrap"><table class="dt mob"><thead><tr><th>라인</th><th>상태</th><th>진행률(최초)</th><th>로트 완료</th><th>남은 수량</th><th>미반영</th><th style="text-align:left">판단</th></tr></thead><tbody>
+<tr><td data-l="라인"><b>카운터 #1</b></td><td data-l="상태" class="c"><span class="st st-near">관리</span></td>
+<td data-l="진행률(최초)"><div class="pb"><span class="pb-tr"><span class="pb-b" style="width:26.7%;background:linear-gradient(90deg,#DE8573,#B9503D)"></span></span><b>26.7%</b></div></td>
+<td data-l="로트 완료" class="num">1 / 4</td><td data-l="남은 수량" class="num">57,983</td><td data-l="미반영" class="num amb">15,300</td>
+<td data-l="판단">토 주간 추가 특근 검토 — 미반영 15,300(약 1.9 Shift)</td></tr>
+<tr><td data-l="라인"><b>카운터 #2</b></td><td data-l="상태" class="c"><span class="st st-bad">조치 필요</span></td>
+<td data-l="진행률(최초)"><div class="pb"><span class="pb-tr"><span class="pb-b" style="width:54.5%;background:linear-gradient(90deg,#EDBE6E,#D2913A)"></span></span><b>54.5%</b></div></td>
+<td data-l="로트 완료" class="num">3 / 16</td><td data-l="남은 수량" class="num">37,500</td><td data-l="미반영" class="num amb">29,500</td>
+<td data-l="판단">토 주·야간으로도 부족 — 미반영 29,500(약 4.0 Shift), 차주 이월·평일 잔업 판단 필요</td></tr>
+<tr><td data-l="라인"><b>카운터 #3</b></td><td data-l="상태" class="c"><span class="st st-ok">양호</span></td>
+<td data-l="진행률(최초)"><div class="pb"><span class="pb-tr"><span class="pb-b" style="width:44.3%;background:linear-gradient(90deg,#6DB89C,#3A8C6E)"></span></span><b>44.3%</b></div></td>
+<td data-l="로트 완료" class="num">2 / 9</td><td data-l="남은 수량" class="num">28,860</td><td data-l="미반영" class="num ">—</td>
+<td data-l="판단">특근 불필요 — 최초계획 로트가 모두 평일 계획 안에 있음<div class="small">수량 없는 작업(EA 제외): 생산 수량 없음 — 오전 청소 + 오후 자재 출고 시 가동(12/14 주)</div></td></tr>
+<tr><td data-l="라인"><b>신형 블리스터</b></td><td data-l="상태" class="c"><span class="st st-ok">양호</span></td>
+<td data-l="진행률(최초)"><div class="pb"><span class="pb-tr"><span class="pb-b" style="width:23.2%;background:linear-gradient(90deg,#6DB89C,#3A8C6E)"></span></span><b>23.2%</b></div></td>
+<td data-l="로트 완료" class="num">3 / 9</td><td data-l="남은 수량" class="num">69,755</td><td data-l="미반영" class="num ">—</td>
+<td data-l="판단">특근 불필요 — 최초계획 로트가 모두 평일 계획 안에 있음<div class="small">수량 없는 작업(EA 제외): 생산 수량 없음 — 자재 출고 시 작업 준비 · 가동(12/15 주)</div></td></tr>
+<tr><td data-l="라인"><b>구형 블리스터</b></td><td data-l="상태" class="c"><span class="st st-bad">조치 필요</span></td>
+<td data-l="진행률(최초)"><div class="pb"><span class="pb-tr"><span class="pb-b" style="width:44.0%;background:linear-gradient(90deg,#6DB89C,#3A8C6E)"></span></span><b>44.0%</b></div></td>
+<td data-l="로트 완료" class="num">3 / 9</td><td data-l="남은 수량" class="num">48,000</td><td data-l="미반영" class="num amb">48,000</td>
+<td data-l="판단">토 주·야간으로도 부족 — 미반영 48,000(약 6.0 Shift), 차주 이월·평일 잔업 판단 필요<div class="small">수량 없는 작업(EA 제외): 생산 수량 없음 — 일정 지연분 가동(12/15 야)</div></td></tr>
+</tbody></table></div></div></section>
+</div>
