@@ -429,6 +429,11 @@ dialog.pz{max-width:none}
   const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
                   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
   const today = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+  /* 야간은 근무를 시작한 날짜로 넣는다 — 정오 전(밤샘 뒤 아침 입력)이면 작업일 = 어제 (12/17) */
+  const yday = () => { const d = new Date(); d.setDate(d.getDate() - 1); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+  const morning = () => new Date().getHours() < 12;
+  const workDay = () => morning() ? yday() : today();
+  const nightWrong = () => S.shift === '야간' && S.date === today() && morning();
   const addDays = (s, n) => { const d = new Date(s + 'T00:00:00'); d.setDate(d.getDate() + n); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
 
   let D = null;                       // { plan, lines, shifts, reasons, progress }
@@ -459,8 +464,9 @@ dialog.pz{max-width:none}
     $('#loadMsg').hidden = true;
     D.workers = D.workers || [];
     const dates = [...new Set(D.plan.map(r => r.date))].sort();
-    S.date = dates.includes(today()) ? today() : (dates.find(d => d >= today()) || dates[dates.length - 1] || today());
-    S.shift = (new Date().getHours() >= 20 || new Date().getHours() < 8) ? '야간' : '주간';
+    const wd = workDay();
+    S.date = dates.includes(wd) ? wd : (dates.find(d => d >= wd) || dates[dates.length - 1] || wd);
+    S.shift = (new Date().getHours() >= 20 || morning()) ? '야간' : '주간';
     $('#inDate').value = S.date;
     if (dates.length) { $('#inDate').min = dates[0]; $('#inDate').max = dates[dates.length - 1]; }
     renderWho(); renderTop(); pickLine(firstLine()); renderRef();
@@ -510,9 +516,14 @@ dialog.pz{max-width:none}
     $('#shiftChips').innerHTML = D.shifts.map(s => `<button type="button" class="chip" aria-pressed="${s === S.shift}" data-s="${s}"${S.edit ? ' disabled' : ''}>${s}</button>`).join('');
     $('#lineChips').innerHTML = D.lines.map(l => `<button type="button" class="chip ${hasPlan(l) ? '' : 'dim'}" aria-pressed="${l === S.line}" data-l="${l}"${S.edit ? ' disabled' : ''}>${l}${hasPlan(l) ? '' : '<small>계획 없음</small>'}</button>`).join('');
   }
-  $('#shiftChips').onclick = e => { const b = e.target.closest('[data-s]'); if (!b || S.edit) return; S.shift = b.dataset.s; renderTop(); pickLine(S.line); };
+  function fixNight() {
+    if (!nightWrong()) return;
+    S.date = yday(); $('#inDate').value = S.date;
+    show($('#formMsg'), 'ok', `야간은 근무를 시작한 날짜로 넣습니다 — 일자를 어제(${md(S.date)})로 바꿨습니다.`);
+  }
+  $('#shiftChips').onclick = e => { const b = e.target.closest('[data-s]'); if (!b || S.edit) return; S.shift = b.dataset.s; fixNight(); renderTop(); pickLine(S.line); };
   $('#lineChips').onclick = e => { const b = e.target.closest('[data-l]'); if (!b || S.edit) return; pickLine(b.dataset.l); };
-  $('#inDate').onchange = e => { if (S.edit) { e.target.value = S.date; return; } S.date = e.target.value; renderTop(); pickLine(S.line); };
+  $('#inDate').onchange = e => { if (S.edit) { e.target.value = S.date; return; } S.date = e.target.value; fixNight(); renderTop(); pickLine(S.line); };
   function pickLine(l) {
     S.line = l; store.set('pk_line', l); renderTop();
     const c = cellRows();
@@ -719,6 +730,7 @@ dialog.pz{max-width:none}
   function check() {
     if ((S.edit || submitted()) && !canEdit(S.date)) return '이미 제출된 칸이고 수정 기간(작업일 다음날까지)이 지났습니다. 고칠 내용은 팀장 · 기사에게 요청하세요.';
     if (S.edit && !$('#inEditWhy').value.trim()) return '수정 사유를 적어 주세요(무엇을 왜 고쳤는지). 맨 위 「제출한 실적 수정」 칸에 적습니다.';
+    if (!S.edit && nightWrong()) return `야간 실적은 근무를 시작한 날짜로 넣습니다. 오늘 오전 입력이면 일자를 어제(${md(yday())})로 고르세요(오늘 ${md(today())} 야간은 오늘 밤에 시작합니다).`;
     if (!S.stages.length) return '작업 구성(생산1 · 청소 · 세팅 · 생산2)을 하나 이상 고르세요.';
     for (const [i, s] of S.stages.entries()) {
       if (!s.workers.length) return `${s.slot}의 작업자를 고르세요(품목 · 단계마다 누가 했는지 남깁니다).`;
