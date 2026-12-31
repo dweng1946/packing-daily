@@ -345,6 +345,8 @@ input:disabled{opacity:.5}
   let D = null;
   let TODAY = ymd(new Date());
   let view = 'cal', calOff = 0, tbOff = 0, selDay = '', apOff = 0;
+  // 12/31 사용자: 끝나는 달은 안 보여도 됨 — 그달 마지막 날이면 달력 · 전체표를 다음 달로 열기(이전 달은 ◀로)
+  { const t = pd(TODAY); if (new Date(t.getFullYear(), t.getMonth(), t.getDate() + 1).getMonth() !== t.getMonth()) { calOff = 1; tbOff = 1; } }
   const AP = { name: '', type: '', start: '', end: '', edit: null };
 
   function toast(t, ms) { const el = document.createElement('div'); el.className = 'toast'; el.textContent = t; document.body.appendChild(el); setTimeout(() => el.remove(), ms || 2800); }
